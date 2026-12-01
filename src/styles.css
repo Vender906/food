@@ -726,3 +726,25 @@ main { min-width: 0; }
   .hero-random { height: 46px; width: 46px; padding: 0; justify-content: center; }
   .hero-random span { display: none; }
 }
+
+/* ============================================================
+   Вузькі телефони: шапка вміщається в екран, без горизонтального прокручування
+   ============================================================ */
+html, body { overflow-x: clip; }
+@media (max-width: 560px) {
+  .header { gap: 8px; padding: 0 12px; }
+  .brand-name { display: none; }
+  .brand-mark { width: 34px; height: 34px; }
+  .header-actions { gap: 5px; }
+  .header .icon-round, .header .theme-toggle, .header .btn.primary { width: 38px; height: 38px; border-radius: 12px; }
+  .views { padding: 3px; border-radius: 14px; }
+  .views button { height: 32px; padding: 0 10px; border-radius: 10px; }
+}
+@media (max-width: 340px) {
+  .brand { display: none; }
+}
+@media (max-width: 560px) {
+  .toolbar { gap: 8px; }
+  .toolbar-right { min-width: 0; flex: 1; justify-content: flex-end; }
+  .toolbar-right .sort { min-width: 0; max-width: 100%; flex: 0 1 auto; }
+}
