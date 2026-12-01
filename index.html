@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <link rel="icon" type="image/png" href="icons/favicon-64.png" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="theme-color" content="#0b0c0a" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Кухня" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>Кухонна книга</title>
+    <script>
+      // тема й колір до першого малювання — без блимання
+      (function () {
+        var d = document.documentElement;
+        try {
+          d.dataset.theme = localStorage.getItem('food.theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          d.dataset.accent = localStorage.getItem('food.accent') || 'lime';
+        } catch (e) {
+          d.dataset.theme = 'light';
+          d.dataset.accent = 'lime';
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

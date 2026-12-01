@@ -1,0 +1,151 @@
+/* ============================================================
+   Синхронізація (рядок у меню)
+   ============================================================ */
+.sync-line { display: flex; align-items: center; gap: 4px; padding: 2px; }
+.menu .sync-main { flex: 1; min-width: 0; gap: 10px; padding: 8px 10px; }
+.sync-steps { margin: 18px 0 14px; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; color: var(--text); }
+.sync-steps a { display: inline-flex; align-items: center; gap: 3px; color: var(--accent-text); font-weight: 600; }
+.sync-steps code { padding: 1px 5px; border-radius: 6px; background: var(--surface-2); font-size: 12.5px; }
+.sync-err { margin: 8px 0; font-size: 13.5px; color: var(--danger); }
+.sync-note { margin-top: 12px; }
+.sync-connected { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; align-items: start; margin-top: 18px; padding: 16px; border-radius: 18px; background: var(--surface-2); }
+.sync-connected b { color: var(--ink); }
+.sync-connected p { margin-top: 4px; }
+.sync-connected .btn { grid-column: 1 / -1; justify-self: start; margin-top: 6px; }
+.sync-ok { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; background: color-mix(in srgb, var(--ok) 18%, transparent); color: var(--ok); }
+.sync-auth .sync-icon { background: color-mix(in srgb, var(--danger) 14%, transparent); color: var(--danger); }
+.sync-icon { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 10px; background: var(--surface-2); color: var(--muted); flex-shrink: 0; }
+.sync-synced .sync-icon { background: color-mix(in srgb, var(--ok) 16%, transparent); color: var(--ok); }
+.sync-syncing .sync-icon { background: var(--accent-soft); color: var(--accent-text); }
+.sync-error .sync-icon { background: color-mix(in srgb, var(--danger) 14%, transparent); color: var(--danger); }
+.sync-text { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.3; }
+.sync-text b { font-size: 13.5px; font-weight: 600; color: var(--ink); }
+.sync-text small { font-size: 11.5px; color: var(--muted); }
+.menu .sync-now { width: 32px; height: 32px; padding: 0; justify-content: center; flex-shrink: 0; border-radius: 10px; }
+
+.spin { animation: spin 0.9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ============================================================
+   Картка рецепта: БЖВ, оцінка, нотатки
+   ============================================================ */
+.macros { display: grid; grid-template-columns: repeat(3, 1fr) auto; align-items: end; gap: 8px; margin-top: 10px; }
+.macro { position: relative; display: flex; flex-direction: column; gap: 2px; padding: 12px 14px 14px; border-radius: 16px; background: var(--surface-2); overflow: hidden; }
+.macro span { font-size: 12px; color: var(--muted); }
+.macro b { font-family: var(--display); font-size: 17px; font-weight: 600; color: var(--ink); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.macro i { position: absolute; left: 0; bottom: 0; height: 4px; border-radius: 0 3px 3px 0; }
+.macro.p i { background: #4f9dff; }
+.macro.f i { background: #ffb020; }
+.macro.c i { background: #2fbf71; }
+.macros small { font-size: 11.5px; color: var(--muted); padding-bottom: 6px; }
+
+.rating-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-top: 14px; }
+.rating-label { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 600; color: var(--text); }
+.rating-label svg { color: var(--accent-text); }
+.rating { display: flex; gap: 3px; }
+.rating button {
+  width: 30px; height: 30px; border-radius: 9px; background: var(--surface-2);
+  font-size: 12.5px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums;
+  transition: background 0.12s, color 0.12s, transform 0.15s var(--spring);
+}
+.rating button:hover { background: var(--surface-3); color: var(--ink); }
+.rating button:active { transform: scale(0.9); }
+.rating button.on { background: var(--accent); color: var(--on-accent); }
+.rating-value { font-family: var(--display); font-size: 16px; color: var(--ink); }
+
+.cooked-fact { position: relative; }
+.cooked-minus {
+  position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 8px;
+  background: var(--surface); color: var(--muted); opacity: 0; transition: opacity 0.15s;
+}
+.cooked-fact:hover .cooked-minus { opacity: 1; }
+.cooked-minus:hover { color: var(--ink); }
+
+.my-notes { display: flex; flex-direction: column; gap: 8px; margin: 4px 0 18px; }
+.my-notes > span { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 600; color: var(--text); }
+.my-notes > span svg { color: var(--accent-text); }
+.my-notes textarea { min-height: 60px; font-size: 14px; }
+
+.card-media .rating-badge { left: auto; right: 10px; top: auto; bottom: 10px; color: #ffd24a; }
+
+/* ============================================================
+   Імпорт з посилання (форма нової страви)
+   ============================================================ */
+.import-row { margin: 18px 0 6px; padding: 14px; border-radius: 18px; background: var(--accent-soft); border: 1px dashed color-mix(in srgb, var(--accent) 60%, transparent); }
+.import-label { display: flex; align-items: center; gap: 7px; font-size: 13.5px; font-weight: 600; color: var(--ink); margin-bottom: 10px; }
+.import-field { display: flex; gap: 8px; }
+.import-field input { flex: 1; min-width: 0; background: var(--surface); }
+.import-msg { margin-top: 10px; font-size: 13px; color: var(--text); }
+
+/* ============================================================
+   Меню: БЖВ за день
+   ============================================================ */
+.macro-mini { font-size: 11.5px !important; color: var(--muted); font-variant-numeric: tabular-nums; }
+.day-macros { display: flex; justify-content: space-between; gap: 6px; padding: 0 4px 4px; font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.day-macros b { color: var(--ink); font-weight: 650; }
+.day-macros span::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 4px; vertical-align: 1px; }
+.day-macros .p::before { background: #4f9dff; }
+.day-macros .f::before { background: #ffb020; }
+.day-macros .c::before { background: #2fbf71; }
+
+/* ============================================================
+   Режим готування
+   ============================================================ */
+.cook {
+  position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column;
+  background: var(--bg); color: var(--text);
+  padding: max(14px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  animation: fade 0.2s;
+}
+.cook-head { display: flex; align-items: center; gap: 12px; max-width: 980px; width: 100%; margin: 0 auto; }
+.cook-head .icon-round.on { background: var(--accent); color: var(--on-accent); }
+.cook-title { flex: 1; min-width: 0; text-align: center; display: flex; flex-direction: column; }
+.cook-title b { font-family: var(--display); font-size: 16px; font-weight: 600; color: var(--ink); letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cook-title span { font-size: 12.5px; color: var(--muted); }
+.cook-progress { display: flex; gap: 5px; max-width: 980px; width: 100%; margin: 16px auto 0; }
+.cook-progress button { flex: 1; height: 5px; border-radius: 3px; background: var(--surface-3); transition: background 0.3s; }
+.cook-progress button.done { background: color-mix(in srgb, var(--accent) 55%, var(--surface-3)); }
+.cook-progress button.on { background: var(--accent); }
+.cook-main { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 26px; max-width: 860px; width: 100%; margin: 0 auto; padding: 24px 0; overflow-y: auto; }
+.cook-num { font-family: var(--display); font-size: clamp(56px, 10vw, 110px); font-weight: 700; line-height: 0.9; color: var(--accent-text); letter-spacing: -0.06em; }
+.cook-text { font-size: clamp(22px, 3.2vw, 34px); line-height: 1.4; font-weight: 500; color: var(--ink); letter-spacing: -0.015em; animation: cook-in 0.35s var(--ease); }
+@keyframes cook-in { from { opacity: 0; transform: translateY(10px); } }
+.cook-timers-found { display: flex; flex-wrap: wrap; gap: 8px; }
+.cook-timers-found .btn { height: 48px; padding: 0 18px; font-size: 15px; border-radius: 16px; background: var(--accent-soft); color: var(--ink); }
+.cook-timers-found .btn:hover { background: var(--accent); color: var(--on-accent); }
+.cook-timers { display: flex; flex-wrap: wrap; gap: 8px; max-width: 980px; width: 100%; margin: 0 auto 12px; }
+.cook-timer {
+  position: relative; overflow: hidden; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 6px 0 14px;
+  border-radius: 14px; background: var(--surface); border: 1px solid var(--line-strong); font-size: 13px;
+}
+.cook-timer-left { font-family: var(--display); font-size: 17px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; min-width: 52px; }
+.cook-timer-label { color: var(--muted); }
+.cook-timer button { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; color: var(--muted); }
+.cook-timer button:hover { background: var(--surface-2); color: var(--ink); }
+.cook-timer i { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--accent); transition: width 0.5s linear; }
+.cook-timer.done { background: var(--accent); color: var(--on-accent); border-color: transparent; animation: ring 0.6s ease-in-out infinite alternate; }
+.cook-timer.done .cook-timer-left, .cook-timer.done .cook-timer-label, .cook-timer.done button { color: var(--on-accent); }
+@keyframes ring { to { transform: scale(1.04); } }
+.cook-foot { display: flex; gap: 10px; max-width: 980px; width: 100%; margin: 0 auto; }
+.cook-nav { flex: 1; height: 60px; font-size: 17px; border-radius: 20px; }
+.cook-foot .cook-nav:first-child { flex: 0 0 auto; padding: 0 22px; }
+.cook-ings {
+  position: absolute; top: 0; right: 0; bottom: 0; width: min(380px, 92vw); z-index: 2;
+  background: var(--surface); border-left: 1px solid var(--line-strong); box-shadow: var(--shadow-lg);
+  padding: max(18px, env(safe-area-inset-top)) 18px 18px; overflow-y: auto; animation: slide-in 0.3s var(--ease);
+}
+@keyframes slide-in { from { transform: translateX(100%); } }
+.cook-ings-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.cook-ings-head b { font-family: var(--display); font-size: 16px; font-weight: 600; color: var(--ink); }
+.cook-ings ul { list-style: none; margin: 0; padding: 0; }
+.cook-ings li { display: flex; justify-content: space-between; gap: 12px; padding: 11px 2px; border-bottom: 1px dashed var(--line-strong); font-size: 15px; }
+.cook-ings li span:last-child { color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 860px) {
+  .macros { grid-template-columns: repeat(3, 1fr); }
+  .macros small { grid-column: 1 / -1; padding: 0; }
+  .rating button { width: 28px; height: 30px; }
+  .cooked-minus { opacity: 1; }
+  .import-field { flex-direction: column; }
+  .cook-nav { height: 56px; font-size: 16px; }
+}
