@@ -1,4 +1,4 @@
-import type { Category, Dish } from './types';
+import type { Category, Cuisine, Dish } from './types';
 import { BASICS, norm, uid } from './logic';
 
 /* ---------- модель ---------- */
@@ -164,38 +164,93 @@ export function dayCalories(day: DayPlan | undefined, byId: Map<string, Dish>): 
 /* ---------- автопідбір ---------- */
 
 /** Заповнює порожні прийоми їжі випадковими стравами, намагаючись вкластися в денну ціль. */
-export function autofill(plan: Plan, days: string[], dishes: Dish[], goal: number): Plan {
-  const share: Record<MealSlot, number> = { breakfast: 0.25, lunch: 0.35, dinner: 0.3, snack: 0.1 };
-  const used = new Set<string>();
-  for (const d of days) for (const { item } of dayItems(plan[d])) used.add(item.dishId);
-  // з кращих за калорійністю (з перевагою улюбленим і частим) беремо випадкову — так меню різноманітне
-  const pickNear = (cats: Category[], target: number): Dish | null => {
-    const pool = dishes.filter((d) => cats.includes(d.category) && d.calories > 0 && d.time <= 180 && !used.has(d.id));
-    if (!pool.length) return null;
-    const top = pool
-      .map((d) => ({ d, s: Math.abs(d.calories - target) / target - (d.favorite ? 0.3 : 0) - Math.min(d.cookedCount, 5) * 0.03 }))
-      .sort((a, b) => a.s - b.s)
-      .slice(0, 8);
-    const pick = top[Math.floor(Math.random() * top.length)].d;
-    used.add(pick.id);
-    return pick;
+export interface AutofillOptions {
+  /** ціль ккал на день; null — без обмежень */
+  goal: number | null;
+  /** дозволені кухні; порожньо — усі */
+  cuisines: Cuisine[];
+  /** додавати перекус */
+  snack: boolean;
+  /** true — перескласти дні повністю; false — лише порожні місця */
+  replace: boolean;
+}
+
+export function autofill(plan: Plan, days: string[], dishes: Dish[], opts: AutofillOptions): Plan {
+  const share: Record<MealSlot, number> = opts.snack
+    ? { breakfast: 0.25, lunch: 0.35, dinner: 0.3, snack: 0.1 }
+    : { breakfast: 0.27, lunch: 0.4, dinner: 0.33, snack: 0 };
+  const allowed = new Set(opts.cuisines);
+  const inCuisine = (d: Dish) => !allowed.size || (d.cuisine != null && allowed.has(d.cuisine));
+  const base = dishes.filter((d) => d.calories > 0 && d.time <= 180);
+  const byId = new Map(dishes.map((d) => [d.id, d]));
+
+  let next = opts.replace ? clearDays(plan, days) : plan;
+  const used = new Map<string, number>();
+  const use = (id: string) => used.set(id, (used.get(id) ?? 0) + 1);
+  for (const d of days) for (const { item } of dayItems(next[d])) use(item.dishId);
+  const n = (d: Dish) => used.get(d.id) ?? 0;
+
+  const bonus = (d: Dish) =>
+    (d.favorite ? 0.3 : 0) + Math.min(d.cookedCount, 5) * 0.03 + (d.rating ? (d.rating - 5) * 0.04 : 0);
+
+  /** спершу вибрані кухні без повторів, далі — щонайбільше двічі за тиждень, потім інші кухні */
+  const pick = (cats: Category[], target: number | null, max: number | null): Dish | null => {
+    const ofCats = base.filter((d) => cats.includes(d.category));
+    const tiers = [
+      ofCats.filter((d) => inCuisine(d) && !n(d)),
+      ofCats.filter((d) => inCuisine(d) && n(d) < 2),
+      ofCats.filter((d) => !n(d)),
+      ofCats,
+    ];
+    for (const tier of tiers) {
+      let pool = tier;
+      if (max != null) {
+        const fits = pool.filter((d) => d.calories <= max);
+        if (fits.length) pool = fits;
+      }
+      if (!pool.length) continue;
+      const scored = pool
+        .map((d) => ({
+          d,
+          s: (target ? Math.abs(d.calories - target) / target : Math.random()) - bonus(d),
+        }))
+        .sort((a, b) => a.s - b.s)
+        .slice(0, target ? 8 : 20);
+      const chosen = scored[Math.floor(Math.random() * scored.length)].d;
+      use(chosen.id);
+      return chosen;
+    }
+    return null;
   };
-  let next = plan;
+
   for (const day of days) {
-    for (const slot of MEAL_KEYS) {
-      if (slot === 'snack' || (next[day]?.[slot]?.length ?? 0) > 0) continue;
-      const target = goal * share[slot];
+    const slots = MEAL_KEYS.filter((s) => s !== 'snack' || opts.snack);
+    let left = opts.goal ? opts.goal - dayCalories(next[day], byId) : null;
+    const todo = slots.filter((s) => (next[day]?.[s]?.length ?? 0) === 0);
+    let shareLeft = todo.reduce((a, s) => a + share[s], 0) || 1;
+    for (const slot of todo) {
+      // ціль слота — частка від калорій, що ще лишилися на день
+      const target = left != null ? Math.max(80, (left * share[slot]) / shareLeft) : null;
+      shareLeft -= share[slot];
+      const add = (d: Dish | null) => {
+        if (!d) return;
+        next = addItem(next, day, slot, d.id);
+        if (left != null) left -= d.calories;
+      };
       if (slot === 'lunch') {
-        // обід по-домашньому: суп, а якщо калорій замало — ще друга страва
-        const soup = pickNear(['soup'], target * 0.4);
-        if (soup) next = addItem(next, day, slot, soup.id);
-        const rest = target - (soup?.calories ?? 0);
-        const second = rest > 200 ? pickNear(['main'], rest) : null;
-        if (second) next = addItem(next, day, slot, second.id);
+        // обід по-домашньому: суп і друга страва (з ціллю — друга, лише якщо калорій вистачає)
+        const soup = pick(['soup'], target ? target * 0.4 : null, target);
+        add(soup);
+        const rest = target != null ? target - (soup?.calories ?? 0) : null;
+        if (rest == null || rest > 200) add(pick(['main'], rest, rest != null ? rest * 1.15 : null));
         continue;
       }
-      const pick = pickNear(SLOT_CATEGORIES[slot], target);
-      if (pick) next = addItem(next, day, slot, pick.id);
+      add(pick(SLOT_CATEGORIES[slot], target, target != null ? target * 1.2 : null));
+    }
+    // день помітно недобирає до цілі — доповнюємо салатом, перекусом чи десертом
+    if (opts.goal && left != null && left > opts.goal * 0.15) {
+      const extra = pick(['salad', 'snack', 'dessert'], left, left * 1.1);
+      if (extra) next = addItem(next, day, opts.snack ? 'snack' : 'dinner', extra.id);
     }
   }
   return next;

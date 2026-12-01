@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import {
-  CalendarDays, ChevronLeft, ChevronRight, Copy, Eraser, Flame, Minus, Plus, Share2, ShoppingCart, Sparkles, Target, X,
+  CalendarDays, ChevronLeft, ChevronRight, Copy, Dices, Eraser, Flame, Minus, Plus, Share2, ShoppingCart, Target, Undo2, X,
 } from 'lucide-react';
 import type { Dish } from '../types';
 import {
@@ -12,6 +12,7 @@ import { ZERO, addMacros, g, macroGoals, macrosOf, type Macros } from '../nutrit
 import { shareText } from '../share';
 import { ShoppingList } from './ShoppingList';
 import { Photo } from './Photo';
+import { WeekRandomizer } from './WeekRandomizer';
 
 interface Props {
   dishes: Dish[];
@@ -30,6 +31,8 @@ export function MealPlanner({ dishes, plan, setPlan, goal, setGoal, onOpenDish }
   const [picker, setPicker] = useState<{ day: string; slot: MealSlot } | null>(null);
   const [shopOpen, setShopOpen] = useState(false);
   const [editGoal, setEditGoal] = useState(false);
+  const [randOpen, setRandOpen] = useState(false);
+  const [undo, setUndo] = useState<Plan | null>(null);
 
   const byId = useMemo(() => new Map(dishes.map((d) => [d.id, d])), [dishes]);
   const days = useMemo(() => weekDays(start), [start]);
@@ -140,9 +143,14 @@ export function MealPlanner({ dishes, plan, setPlan, goal, setGoal, onOpenDish }
       </section>
 
       <div className="planner-actions">
-        <button className="btn" onClick={() => setPlan(autofill(plan, days, dishes, goal))}>
-          <Sparkles size={16} /> Підібрати на порожні місця
+        <button className="btn primary" onClick={() => setRandOpen(true)}>
+          <Dices size={16} /> Скласти меню
         </button>
+        {undo && (
+          <button className="btn" onClick={() => { setPlan(undo); setUndo(null); }}>
+            <Undo2 size={16} /> Скасувати
+          </button>
+        )}
         <button className="btn" onClick={() => setShopOpen(true)}>
           <ShoppingCart size={16} /> Список покупок
         </button>
@@ -250,6 +258,19 @@ export function MealPlanner({ dishes, plan, setPlan, goal, setGoal, onOpenDish }
           slot={picker.slot}
           onPick={(id) => setPlan((p) => addItem(p, picker.day, picker.slot, id))}
           onClose={() => setPicker(null)}
+        />
+      )}
+      {randOpen && (
+        <WeekRandomizer
+          dishes={dishes}
+          goal={goal}
+          hasMeals={meals > 0}
+          onClose={() => setRandOpen(false)}
+          onRun={(opts) => {
+            setUndo(plan);
+            setPlan(autofill(plan, days, dishes, opts));
+            setRandOpen(false);
+          }}
         />
       )}
       {shopOpen && <ShoppingList plan={plan} days={days} byId={byId} onClose={() => setShopOpen(false)} />}
