@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useBackClose } from '../backstack';
 import { createPortal } from 'react-dom';
 import { BellRing, Check, ChevronLeft, ChevronRight, ListChecks, Pause, Play, Timer, X } from 'lucide-react';
 import type { Dish } from '../types';
@@ -88,6 +89,7 @@ export function CookMode({ dish, servings, onClose, onCooked }: Props) {
   const total = dish.steps.length;
   const last = step === total - 1;
   const factor = servings / dish.servings;
+  useBackClose(true, onClose);
 
   // екран не гасне, поки відкритий режим готування
   useEffect(() => {

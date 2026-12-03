@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { X } from 'lucide-react';
+import { useBackClose } from '../backstack';
 
 interface Props {
   onClose: () => void;
@@ -15,6 +16,7 @@ const stack: symbol[] = [];
 export function Modal({ onClose, children, size = 'md', bare }: Props) {
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
+  useBackClose(true, onClose);
 
   useEffect(() => {
     const me = Symbol();

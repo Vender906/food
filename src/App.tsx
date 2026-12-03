@@ -30,6 +30,7 @@ import { MealPlanner } from './components/MealPlanner';
 import { AddToPlan } from './components/AddToPlan';
 import { addItem, loadGoal, loadPlan, saveGoal, savePlan, type Plan } from './plan';
 import { loadDeleted, markDeleted, stamps, touch, useSync, type SyncData } from './sync';
+import { useBackClose } from './backstack';
 import { SyncDialog, SyncStatusLine } from './components/SyncStatus';
 
 type View = 'recipes' | 'plan';
@@ -74,6 +75,10 @@ export default function App() {
     try { localStorage.setItem(VIEW_KEY, v); } catch { /* ignore */ }
     window.scrollTo({ top: 0 });
   };
+  // «Назад» закриває фільтри й меню на телефоні та повертає з «Меню на тиждень» до рецептів
+  useBackClose(filtersOpen, () => setFiltersOpen(false));
+  useBackClose(menuOpen, () => setMenuOpen(false));
+  useBackClose(view === 'plan', () => setView('recipes'));
   const setGoal = (n: number) => { setGoalState(n); saveGoal(n); touch('goal'); };
   const setPlan = (p: Plan | ((prev: Plan) => Plan)) => { touch('plan'); setPlanState(p); };
 
