@@ -151,3 +151,10 @@
 @media (max-width: 560px) {
   .taste-verdict-pick button { flex-direction: column; gap: 3px; height: 62px; font-size: 12.5px; }
 }
+
+/* фото: з галереї або з посилання */
+.taste-photo { display: flex; flex-direction: column; gap: 8px; }
+.taste-photo-tools { display: flex; flex-wrap: wrap; gap: 8px; }
+.taste-url-row input { height: 44px; font-size: 14px; }
+.taste-url-row .btn { height: 44px; }
+.taste-photo-error { margin: 0; font-size: 13px; color: #e5484d; }

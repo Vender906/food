@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
-import { Camera, Trash2, X } from 'lucide-react';
+import { Camera, Link2, Trash2, X } from 'lucide-react';
+import { fetchImage } from '../importer';
 import { CUISINES, CUISINE_KEYS, type Cuisine } from '../types';
 import { deletePhoto, resizeImage, savePhoto, usePhoto } from '../photos';
 import { KINDS, KIND_KEYS, VERDICTS, VERDICT_KEYS, guessKind, newTasting, type TasteKind, type Tasting } from '../tastings';
@@ -14,6 +15,8 @@ const PLACEHOLDERS: Record<TasteKind, string> = {
   product: 'Напр. Сир бри з трюфелем',
 };
 
+const isUrl = (s: string) => s.startsWith('http://') || s.startsWith('https://');
+
 interface Props {
   initial: Tasting | null;
   draft?: Partial<Tasting>;
@@ -27,17 +30,48 @@ export function TastingForm({ initial, draft, places, onSave, onDelete, onClose 
   const [t, setT] = useState<Tasting>(() => initial ?? newTasting(draft ?? {}));
   const [kindTouched, setKindTouched] = useState(!!initial || !!draft?.kind);
   const [busy, setBusy] = useState(false);
+  const [urlMode, setUrlMode] = useState(false);
+  const [urlText, setUrlText] = useState('');
+  const [photoError, setPhotoError] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const photo = usePhoto(t.photo);
   const set = (patch: Partial<Tasting>) => setT((prev) => ({ ...prev, ...patch }));
   const cuisineOptions = useMemo(() => [...CUISINE_KEYS].sort((a, b) => CUISINES[a].localeCompare(CUISINES[b], 'uk')), []);
 
+  const replacePhoto = (ref: string | undefined) => {
+    if (t.photo && t.photo !== initial?.photo) deletePhoto(t.photo);
+    setPhotoError(false);
+    set({ photo: ref });
+  };
+
   const addPhoto = async (file: File) => {
     setBusy(true);
     try {
-      const ref = await savePhoto(await resizeImage(file, 1000, 0.8));
-      if (t.photo && t.photo !== initial?.photo) deletePhoto(t.photo);
-      set({ photo: ref });
+      replacePhoto(await savePhoto(await resizeImage(file, 1000, 0.8)));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  /** фото з посилання: завантажуємо й зберігаємо на пристрої; не вдалося — лишаємо саме посилання */
+  const addPhotoUrl = async () => {
+    const url = urlText.trim();
+    if (!isUrl(url)) return;
+    setBusy(true);
+    try {
+      const data = await fetchImage(url);
+      let ref: string = url;
+      if (data) {
+        try {
+          const blob = await (await fetch(data)).blob();
+          ref = await savePhoto(await resizeImage(new File([blob], 'photo', { type: blob.type }), 1000, 0.8));
+        } catch {
+          /* лишаємо посилання */
+        }
+      }
+      replacePhoto(ref);
+      setUrlText('');
+      setUrlMode(false);
     } finally {
       setBusy(false);
     }
@@ -118,14 +152,36 @@ export function TastingForm({ initial, draft, places, onSave, onDelete, onClose 
         <div className="taste-photo">
           {photo ? (
             <div className="taste-photo-preview">
-              <img src={photo} alt="" />
-              <button type="button" className="icon-round" onClick={() => set({ photo: undefined })} aria-label="Прибрати фото"><X size={16} /></button>
+              <img src={photo} alt="" onError={() => setPhotoError(true)} onLoad={() => setPhotoError(false)} />
+              <button type="button" className="icon-round" onClick={() => replacePhoto(undefined)} aria-label="Прибрати фото"><X size={16} /></button>
             </div>
           ) : (
-            <button type="button" className="btn" onClick={() => fileRef.current?.click()} disabled={busy}>
-              <Camera size={16} /> {busy ? 'Обробляю…' : 'Додати фото'}
-            </button>
+            <div className="taste-photo-tools">
+              <button type="button" className="btn" onClick={() => fileRef.current?.click()} disabled={busy}>
+                <Camera size={16} /> {busy ? 'Обробляю…' : 'Додати фото'}
+              </button>
+              <button type="button" className={'btn' + (urlMode ? ' on' : '')} onClick={() => setUrlMode(!urlMode)} disabled={busy}>
+                <Link2 size={16} /> З посилання
+              </button>
+            </div>
           )}
+          {!photo && urlMode && (
+            <div className="url-row taste-url-row">
+              <input
+                autoFocus
+                type="url"
+                inputMode="url"
+                value={urlText}
+                onChange={(e) => setUrlText(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addPhotoUrl(); } }}
+                placeholder="https://…/photo.jpg"
+              />
+              <button type="button" className="btn primary" onClick={addPhotoUrl} disabled={busy || !isUrl(urlText.trim())}>
+                {busy ? 'Завантажую…' : 'Додати'}
+              </button>
+            </div>
+          )}
+          {photo && photoError && <p className="taste-photo-error">Не вдалося показати фото за цим посиланням — спробуйте інше або завантажте з галереї.</p>}
           <input
             ref={fileRef}
             type="file"
