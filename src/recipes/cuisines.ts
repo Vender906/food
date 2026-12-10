@@ -75,6 +75,8 @@ for (const [c, ids] of Object.entries(GROUPS) as [Cuisine, string[]][]) {
 const FIXES: Partial<Record<Cuisine, string[]>> = {
   'central-asian': ['plov', 'chicken-plov', 'pork-plov', 'lagman', 'manti', 'samsa', 'shurpa'],
   'crimean-tatar': ['chebureki'],
+  // вірменські, азербайджанські й загальнокавказькі (решта колишньої «Кавказької» — грузинські)
+  caucasian: ['dolma', 'lula-kebab', 'shashlik', 'baku-pakhlava', 'homemade-lavash'],
   soviet: [
     'seed-15', 'vinegret', 'shuba', 'mimosa', 'crab-salad', 'napoleon', 'medovik', 'kartoshka', 'bird-milk-cake',
     'zebra-cake', 'navy-pasta', 'liver-stroganoff', 'stroganoff', 'pozharsky', 'pelmeni', 'fried-pelmeni-cheese',

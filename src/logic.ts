@@ -51,8 +51,8 @@ export function loadDishes(): Dish[] {
         const kept = data.filter((d) => !(REMOVED_SEEDS.has(d.id) && !d.favorite && !d.cookedCount));
         let changed = kept.length !== data.length;
         // одноразове уточнення кухонь для вже збережених прикладів
-        const fixCuisine = localStorage.getItem('food.cuisineFix') !== '3';
-        if (fixCuisine) localStorage.setItem('food.cuisineFix', '3');
+        const fixCuisine = localStorage.getItem('food.cuisineFix') !== '4';
+        if (fixCuisine) localStorage.setItem('food.cuisineFix', '4');
         const migrated = kept.map((d) => {
           const s = seedById.get(d.id);
           const fixed = fixCuisine ? CUISINE_FIX.get(d.id) : undefined;

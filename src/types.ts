@@ -73,6 +73,7 @@ export type Cuisine =
   | 'greek'
   | 'european'
   | 'georgian'
+  | 'caucasian'
   | 'central-asian'
   | 'crimean-tatar'
   | 'middle-eastern'
@@ -95,7 +96,8 @@ export const CUISINES: Record<Cuisine, string> = {
   spanish: 'Іспанська',
   greek: 'Грецька',
   european: 'Європейська',
-  georgian: 'Кавказька',
+  georgian: 'Грузинська',
+  caucasian: 'Кавказька',
   'central-asian': 'Середньоазійська',
   'crimean-tatar': 'Кримськотатарська',
   'middle-eastern': 'Близькосхідна',
@@ -123,6 +125,7 @@ export const CUISINE_FLAGS: Record<Cuisine, string> = {
   greek: '🇬🇷',
   european: '🇪🇺',
   georgian: '🇬🇪',
+  caucasian: '⛰️',
   'central-asian': '🇺🇿',
   'crimean-tatar': '🌙',
   'middle-eastern': '🇱🇧',
