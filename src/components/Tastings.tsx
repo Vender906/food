@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import {
   CakeSlice, Coffee, LayoutList, MapPin, Search, ShoppingBasket, Store, UtensilsCrossed, Wine, X, type LucideIcon,
 } from 'lucide-react';
-import { CUISINES, type Cuisine } from '../types';
+import { CUISINES, CUISINE_FLAGS, type Cuisine } from '../types';
 import { usePhoto } from '../photos';
 import {
   KINDS, KIND_KEYS, VERDICTS, VERDICT_KEYS, fmtDate, guessKind, newTasting, parseQuick,
@@ -193,14 +193,19 @@ export function TastingsView({ items, onAdd, onOpen }: Props) {
                 </button>
               );
             })}
-            {cuisineList.length > 0 && <span className="taste-sep" />}
-            {cuisineList.map((c) => (
-              <button key={c} className={cuisine === c ? 'on' : ''} onClick={() => setCuisine(cuisine === c ? null : c)}>
-                {CUISINES[c]} <small>{cuisineCounts[c]}</small>
-              </button>
-            ))}
-            {filtered && <button className="more" onClick={reset}>Скинути</button>}
+            {filtered && !cuisineList.length && <button className="more" onClick={reset}>Скинути</button>}
           </div>
+
+          {cuisineList.length > 0 && (
+            <div className="cuisine-pick taste-cuisines">
+              {cuisineList.map((c) => (
+                <button key={c} className={cuisine === c ? 'on' : ''} onClick={() => setCuisine(cuisine === c ? null : c)}>
+                  <span className="flag">{CUISINE_FLAGS[c]}</span> {CUISINES[c]} <small>{cuisineCounts[c]}</small>
+                </button>
+              ))}
+              {filtered && <button className="more" onClick={reset}>Скинути</button>}
+            </div>
+          )}
         </div>
       )}
 

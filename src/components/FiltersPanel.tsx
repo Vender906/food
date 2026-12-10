@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Ban, ChevronDown, Flame, Gauge, Globe, Heart, Refrigerator, RotateCcw, Timer } from 'lucide-react';
-import { CUISINES, DIFFICULTY, type Cuisine, type Difficulty } from '../types';
+import { CUISINES, CUISINE_FLAGS, DIFFICULTY, type Cuisine, type Difficulty } from '../types';
 import { BASICS, DEFAULT_FILTERS, activeFilterCount, type Filters } from '../logic';
 import { ProductPicker } from './ProductPicker';
 
@@ -104,7 +104,7 @@ export function FiltersPanel({ filters: f, setFilters, ingredients, cuisineCount
         <div className="cuisine-pick">
           {shownCuisines.map((c) => (
             <button key={c} className={f.cuisines.includes(c) ? 'on' : ''} onClick={() => set({ cuisines: toggle(f.cuisines, c) })}>
-              {CUISINES[c]} <small>{cuisineCounts[c]}</small>
+              <span className="flag">{CUISINE_FLAGS[c]}</span> {CUISINES[c]} <small>{cuisineCounts[c]}</small>
             </button>
           ))}
           {cuisineList.length > CUISINE_LIMIT && (

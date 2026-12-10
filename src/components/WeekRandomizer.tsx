@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Dices, Flame, Infinity as InfinityIcon } from 'lucide-react';
-import { CUISINES, type Cuisine, type Dish } from '../types';
+import { CUISINES, CUISINE_FLAGS, type Cuisine, type Dish } from '../types';
 import type { AutofillOptions } from '../plan';
 import { Modal } from './Modal';
 
@@ -108,7 +108,7 @@ export function WeekRandomizer({ dishes, goal, hasMeals, onClose, onRun }: Props
             <button className={!selected.length ? 'on' : ''} onClick={() => set({ cuisines: [] })}>Усі кухні</button>
             {list.map((c) => (
               <button key={c} className={selected.includes(c) ? 'on' : ''} onClick={() => toggle(c)}>
-                {CUISINES[c]} <small>{counts[c]}</small>
+                <span className="flag">{CUISINE_FLAGS[c]}</span> {CUISINES[c]} <small>{counts[c]}</small>
               </button>
             ))}
           </div>

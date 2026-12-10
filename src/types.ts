@@ -113,3 +113,28 @@ export const CUISINES: Record<Cuisine, string> = {
 };
 
 export const CUISINE_KEYS = Object.keys(CUISINES) as Cuisine[];
+
+/** прапор або символ кухні — для фільтрів */
+export const CUISINE_FLAGS: Record<Cuisine, string> = {
+  ukrainian: '🇺🇦',
+  italian: '🇮🇹',
+  french: '🇫🇷',
+  spanish: '🇪🇸',
+  greek: '🇬🇷',
+  european: '🇪🇺',
+  georgian: '🇬🇪',
+  'central-asian': '🇺🇿',
+  'crimean-tatar': '🌙',
+  'middle-eastern': '🇱🇧',
+  indian: '🇮🇳',
+  chinese: '🇨🇳',
+  japanese: '🇯🇵',
+  korean: '🇰🇷',
+  thai: '🇹🇭',
+  vietnamese: '🇻🇳',
+  american: '🇺🇸',
+  mexican: '🇲🇽',
+  latin: '🇧🇷',
+  soviet: '🥫',
+  international: '🌍',
+};

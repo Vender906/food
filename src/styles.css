@@ -19,8 +19,8 @@
   --shadow: 0 1px 2px rgba(15, 16, 13, 0.04), 0 8px 24px -6px rgba(15, 16, 13, 0.1);
   --shadow-lg: 0 40px 100px -20px rgba(10, 11, 8, 0.4);
 
-  --display: 'Unbounded Variable', 'Unbounded', system-ui, sans-serif;
-  --sans: 'Onest Variable', 'Onest', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --display: 'Twemoji Country Flags', 'Unbounded Variable', 'Unbounded', system-ui, sans-serif;
+  --sans: 'Twemoji Country Flags', 'Onest Variable', 'Onest', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --r-tile: 28px;
   --r-md: 16px;
   --r-sm: 12px;
@@ -748,3 +748,6 @@ html, body { overflow-x: clip; }
   .toolbar-right { min-width: 0; flex: 1; justify-content: flex-end; }
   .toolbar-right .sort { min-width: 0; max-width: 100%; flex: 0 1 auto; }
 }
+
+/* прапори кухонь у фільтрах */
+.cuisine-pick .flag { font-size: 15px; line-height: 1; }
