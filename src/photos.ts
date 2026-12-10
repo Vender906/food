@@ -112,8 +112,9 @@ export function usePhoto(ref?: string): string | undefined {
   return src;
 }
 
-/** Зменшує фото до розумного розміру й стискає в JPEG. */
-export async function resizeImage(file: File, max = 1200, quality = 0.82): Promise<string> {
+/** Зменшує фото до 1000 px за довшою стороною і стискає: WebP, де браузер уміє, інакше JPEG.
+ *  Так фото займає ~60–150 КБ і лишається чітким на екрані телефона й комп’ютера. */
+export async function resizeImage(file: File, max = 1000, quality = 0.72): Promise<string> {
   const bitmap = await createImageBitmap(file);
   const scale = Math.min(1, max / Math.max(bitmap.width, bitmap.height));
   const w = Math.round(bitmap.width * scale);
@@ -121,7 +122,14 @@ export async function resizeImage(file: File, max = 1200, quality = 0.82): Promi
   const canvas = document.createElement('canvas');
   canvas.width = w;
   canvas.height = h;
-  canvas.getContext('2d')!.drawImage(bitmap, 0, 0, w, h);
+  const ctx = canvas.getContext('2d')!;
+  ctx.fillStyle = '#fff'; // прозорі PNG — на білому, а не на чорному
+  ctx.fillRect(0, 0, w, h);
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(bitmap, 0, 0, w, h);
   bitmap.close();
-  return canvas.toDataURL('image/jpeg', quality);
+  const webp = canvas.toDataURL('image/webp', quality);
+  const jpeg = canvas.toDataURL('image/jpeg', quality + 0.03);
+  // браузер без WebP поверне PNG — тоді JPEG; і беремо менший з двох
+  return webp.startsWith('data:image/webp') && webp.length < jpeg.length ? webp : jpeg;
 }

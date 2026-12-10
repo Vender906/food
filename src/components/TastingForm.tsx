@@ -47,7 +47,7 @@ export function TastingForm({ initial, draft, places, onSave, onDelete, onClose 
   const addPhoto = async (file: File) => {
     setBusy(true);
     try {
-      replacePhoto(await savePhoto(await resizeImage(file, 1000, 0.8)));
+      replacePhoto(await savePhoto(await resizeImage(file)));
     } finally {
       setBusy(false);
     }
@@ -64,7 +64,7 @@ export function TastingForm({ initial, draft, places, onSave, onDelete, onClose 
       if (data) {
         try {
           const blob = await (await fetch(data)).blob();
-          ref = await savePhoto(await resizeImage(new File([blob], 'photo', { type: blob.type }), 1000, 0.8));
+          ref = await savePhoto(await resizeImage(new File([blob], 'photo', { type: blob.type })));
         } catch {
           /* лишаємо посилання */
         }
