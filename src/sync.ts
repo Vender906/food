@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Dish } from './types';
 import type { Plan } from './plan';
+import type { Tasting } from './tastings';
 import { SEED } from './seed';
 import { dropRemovedSeeds } from './logic';
 import { IDB_PREFIX, resolvePhoto, setRemotePhotoFetcher } from './photos';
@@ -21,6 +22,8 @@ export interface SyncData {
   goalUpdatedAt: number;
   /** id видаленої страви → коли видалили */
   deleted: Record<string, number>;
+  /** дегустації (старі версії даних їх не мають) */
+  tastings?: Tasting[];
 }
 
 export type SyncStatus = 'off' | 'synced' | 'syncing' | 'error' | 'auth';
@@ -119,8 +122,17 @@ export function merge(local: SyncData, remote: SyncData): SyncData {
   const older = newer === local ? remote : local;
   const plan: Plan = { ...older.plan, ...newer.plan };
 
+  // дегустації: новіша зміна перемагає, видалені не повертаються
+  const tById = new Map<string, Tasting>();
+  for (const t of [...(remote.tastings ?? []), ...(local.tastings ?? [])]) {
+    const prev = tById.get(t.id);
+    if (!prev || t.updatedAt >= prev.updatedAt) tById.set(t.id, t);
+  }
+  const tastings = [...tById.values()].filter((t) => !(deleted[t.id] && deleted[t.id] > t.updatedAt));
+
   return {
     dishes,
+    tastings,
     plan,
     planUpdatedAt: Math.max(local.planUpdatedAt, remote.planUpdatedAt),
     goal: local.goalUpdatedAt >= remote.goalUpdatedAt ? local.goal : remote.goal,
@@ -165,7 +177,7 @@ export function expand(d: SyncData): SyncData {
 
 /** Короткий відбиток даних (щоб не тримати копію в пам'яті). */
 function hashOf(d: SyncData): string {
-  const s = JSON.stringify([d.dishes, d.plan, d.goal]);
+  const s = JSON.stringify([d.dishes, d.plan, d.goal, d.tastings ?? []]);
   let h = 2166136261;
   for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
   return (h >>> 0).toString(36) + ':' + s.length;
@@ -260,7 +272,7 @@ async function ensurePhotosGist(conf: Conf): Promise<string> {
   return conf.photosGistId;
 }
 
-async function uploadPhotos(conf: Conf, dishes: Dish[]) {
+async function uploadPhotos(conf: Conf, dishes: { photo?: string }[]) {
   const done = new Set<string>(readJson(UPLOADED_KEY, []));
   const files: Record<string, { content: string }> = {};
   for (const d of dishes) {
@@ -372,7 +384,7 @@ export function useSync({ data, apply }: Options) {
 
       // віддаємо своє
       setStatus('syncing');
-      await uploadPhotos(c, local.dishes).catch(() => undefined);
+      await uploadPhotos(c, [...local.dishes, ...(local.tastings ?? [])]).catch(() => undefined);
       const rev = Math.max(doc.rev, meta.current.rev) + 1;
       const body: Doc = { rev, updatedAt: Date.now(), data: compact(local) };
       const put = await gh(c.token, `/gists/${c.gistId}`, {

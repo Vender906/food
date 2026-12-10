@@ -1,0 +1,153 @@
+/* ============================================================
+   Дегустації
+   ============================================================ */
+.tastings { max-width: 1360px; margin: 0 auto; padding: 8px 20px 80px; display: flex; flex-direction: column; gap: 14px; }
+
+.taste-hero { display: flex; flex-direction: column; gap: 18px; padding: 24px 26px 18px; }
+
+/* --- швидке додавання --- */
+.taste-quick { display: flex; gap: 10px; align-items: stretch; }
+.taste-quick-input { position: relative; flex: 1; min-width: 0; }
+.taste-quick-input input { height: 54px; padding: 0 16px 0 56px; border-radius: 17px; font-size: 16px; }
+.taste-quick-kind {
+  position: absolute; left: 9px; top: 50%; transform: translateY(-50%);
+  display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px;
+  background: var(--surface-3); color: var(--muted); transition: background 0.2s, color 0.2s, transform 0.25s var(--spring);
+}
+.taste-quick-kind.on { background: var(--accent); color: var(--on-accent); transform: translateY(-50%) rotate(-6deg); }
+.taste-quick-verdicts { display: flex; gap: 6px; }
+.taste-quick-verdicts button {
+  display: inline-flex; align-items: center; gap: 7px; height: 54px; padding: 0 16px; border-radius: 17px;
+  background: var(--surface-2); border: 1px solid var(--line); font-weight: 600; font-size: 14px; color: var(--ink);
+  transition: background 0.15s, transform 0.15s var(--spring), border-color 0.15s;
+}
+.taste-quick-verdicts button span { font-size: 21px; line-height: 1; }
+.taste-quick-verdicts button em { font-style: normal; }
+.taste-quick-verdicts button:hover { background: var(--surface-3); }
+.taste-quick-verdicts button:active { transform: scale(0.93); }
+.taste-quick-verdicts .tq-love:hover { border-color: var(--accent); }
+.taste-quick-hint { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; min-height: 18px; margin: -6px 2px 0; font-size: 13px; color: var(--muted); }
+.taste-quick-hint button { color: var(--accent-text); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+/* --- статистика й фільтри --- */
+.taste-filters { display: flex; flex-direction: column; gap: 12px; }
+.taste-row { display: flex; gap: 8px; align-items: center; }
+.taste-row .search { height: 44px; }
+.taste-mode button { display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; height: 36px; white-space: nowrap; }
+.taste-sep { width: 1px; align-self: stretch; margin: 4px 4px; background: var(--line); }
+
+/* --- картки --- */
+.taste-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+.taste-card {
+  position: relative; display: flex; gap: 14px; padding: 12px 44px 12px 12px; border-radius: 22px; cursor: pointer;
+  background: var(--surface); border: 1px solid var(--line);
+  transition: transform 0.2s var(--spring), box-shadow 0.2s, border-color 0.2s;
+}
+.taste-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+.taste-card:active { transform: scale(0.985); }
+.taste-card.v-love { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.taste-card.v-no .taste-name { color: var(--muted); }
+.taste-thumb {
+  flex-shrink: 0; display: grid; place-items: center; width: 76px; height: 76px; border-radius: 16px; overflow: hidden;
+  background: var(--surface-2); color: var(--muted);
+}
+.taste-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.taste-thumb.k-wine { background: color-mix(in srgb, #b4235a 16%, var(--surface-2)); color: #c2416f; }
+.taste-thumb.k-drink { background: color-mix(in srgb, #b7791f 16%, var(--surface-2)); color: #c08a35; }
+.taste-thumb.k-dessert { background: color-mix(in srgb, #d65db1 15%, var(--surface-2)); color: #c95aa5; }
+.taste-thumb.k-product { background: color-mix(in srgb, #2f855a 15%, var(--surface-2)); color: #3f9a6c; }
+.taste-thumb.k-dish { background: color-mix(in srgb, var(--accent) 18%, var(--surface-2)); color: var(--accent-text); }
+.taste-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding-top: 2px; }
+.taste-meta { font-size: 12px; color: var(--muted); font-weight: 500; }
+.taste-name { font-weight: 650; font-size: 15.5px; color: var(--ink); line-height: 1.3; overflow-wrap: anywhere; }
+.taste-place { display: flex; align-items: center; gap: 4px; font-size: 13px; color: var(--text); }
+.taste-note {
+  margin: 2px 0 0; font-size: 13px; color: var(--muted); line-height: 1.45;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.taste-foot { margin-top: auto; padding-top: 4px; font-size: 12px; color: var(--muted); }
+.taste-verdict { position: absolute; top: 12px; right: 12px; font-size: 22px; line-height: 1; }
+
+/* --- групи за закладами --- */
+.taste-group { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
+.taste-group header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 0 4px; }
+.taste-group h3 { display: flex; align-items: center; gap: 6px; font-family: var(--display); font-size: 18px; font-weight: 600; letter-spacing: -0.03em; color: var(--ink); }
+.taste-group header .muted { font-size: 13px; white-space: nowrap; }
+
+/* --- порожньо --- */
+.taste-empty { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 50px 20px; text-align: center; }
+.taste-empty.small { padding: 30px 20px; }
+.taste-empty h3 { font-family: var(--display); font-size: 20px; font-weight: 600; letter-spacing: -0.03em; color: var(--ink); }
+.taste-empty p { max-width: 440px; font-size: 14px; line-height: 1.55; }
+.taste-empty .btn { margin-top: 8px; }
+.taste-empty-icons { display: flex; gap: 10px; margin-bottom: 6px; color: var(--accent-text); }
+.taste-empty-icons svg { padding: 12px; width: 50px; height: 50px; border-radius: 16px; background: var(--surface-2); }
+.taste-empty-icons svg:nth-child(2) { transform: translateY(-8px) rotate(-6deg); background: var(--accent); color: var(--on-accent); }
+
+/* --- форма --- */
+.taste-form { display: flex; flex-direction: column; gap: 16px; }
+.taste-kinds { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.taste-kinds button {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; height: 66px; border-radius: 16px;
+  background: var(--surface-2); color: var(--muted); font-size: 12.5px; font-weight: 600;
+  transition: background 0.15s, color 0.15s, transform 0.15s var(--spring);
+}
+.taste-kinds button:active { transform: scale(0.94); }
+.taste-kinds button.on { background: var(--ink); color: var(--bg); }
+.taste-kinds button.on svg { color: var(--accent); }
+.taste-verdict-pick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.taste-verdict-pick button {
+  display: flex; align-items: center; justify-content: center; gap: 8px; height: 52px; border-radius: 16px;
+  background: var(--surface-2); border: 1.5px solid transparent; font-weight: 600; font-size: 14px; color: var(--text);
+  transition: background 0.15s, border-color 0.15s, transform 0.15s var(--spring);
+}
+.taste-verdict-pick button span { font-size: 22px; line-height: 1; filter: grayscale(0.6); opacity: 0.8; transition: filter 0.2s, opacity 0.2s, transform 0.25s var(--spring); }
+.taste-verdict-pick button:active { transform: scale(0.95); }
+.taste-verdict-pick button.on { border-color: var(--accent); background: var(--accent-soft); color: var(--ink); }
+.taste-verdict-pick button.on span { filter: none; opacity: 1; transform: scale(1.15); }
+.taste-verdict-pick .tq-no.on { border-color: #e5484d; background: color-mix(in srgb, #e5484d 12%, transparent); }
+.taste-form-row { display: grid; grid-template-columns: 1.3fr 1fr 1.2fr; gap: 10px; }
+.taste-photo-preview { position: relative; width: 140px; height: 105px; border-radius: 16px; overflow: hidden; }
+.taste-photo-preview img { width: 100%; height: 100%; object-fit: cover; }
+.taste-photo-preview .icon-round { position: absolute; top: 6px; right: 6px; width: 32px; height: 32px; border-radius: 10px; }
+
+@media (max-width: 860px) {
+  .tastings { padding: 8px 14px 80px; }
+  .taste-hero { padding: 20px 18px 16px; }
+  .taste-quick { flex-direction: column; }
+  .taste-quick-verdicts button { flex: 1; justify-content: center; height: 48px; }
+  .taste-stats { grid-template-columns: repeat(4, 1fr); }
+  .taste-stats > div { padding: 0 12px; }
+  .taste-row { flex-wrap: wrap; }
+  .taste-row .search-wrap { flex-basis: 100%; }
+  .taste-row .sort { flex: 1; min-width: 0; }
+  .taste-filters .cuisine-pick { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -14px; padding: 0 14px; }
+  .taste-filters .cuisine-pick button { flex-shrink: 0; }
+  .taste-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .taste-quick-verdicts button { padding: 0 8px; font-size: 13px; }
+  .taste-stats b { font-size: 20px; }
+  .taste-kinds button { height: 58px; font-size: 11px; }
+  .taste-form-row { grid-template-columns: 1fr 1fr; }
+  .taste-form-row .field:last-child { grid-column: span 2; }
+  .views button { padding: 0 9px; }
+}
+
+/* телефон: оцінки — три рівні кнопки, статистика — один компактний рядок */
+@media (max-width: 860px) {
+  .taste-quick-verdicts { display: grid; grid-template-columns: repeat(3, 1fr); }
+  .taste-quick-verdicts button { white-space: nowrap; min-width: 0; }
+  .taste-stats.planner-stats { grid-template-columns: repeat(4, 1fr); padding: 14px 0; }
+  .taste-stats.planner-stats > div { padding: 0 10px; border-top: 0; }
+  .taste-stats.planner-stats > div:nth-child(3) { border-left: 1px solid var(--line); }
+  .taste-stats.planner-stats span { font-size: 11.5px; white-space: nowrap; }
+}
+@media (max-width: 560px) {
+  .taste-quick-verdicts button { flex-direction: column; gap: 3px; height: 62px; font-size: 12px; }
+  .taste-hero .planner-title p { font-size: 13px; }
+  .taste-thumb { width: 64px; height: 64px; }
+}
+@media (max-width: 560px) {
+  .taste-verdict-pick button { flex-direction: column; gap: 3px; height: 62px; font-size: 12.5px; }
+}

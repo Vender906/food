@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { BookOpen, CalendarDays, ChefHat, Dices, Download, MoreHorizontal, Plus, RotateCcw, Search, SlidersHorizontal, Upload, X } from 'lucide-react';
+import { BookOpen, CalendarDays, ChefHat, Dices, Download, MoreHorizontal, Plus, RotateCcw, Search, SlidersHorizontal, Upload, Wine, X } from 'lucide-react';
 import { CATEGORIES, CATEGORY_KEYS, type Category, type Cuisine, type Dish } from './types';
 import { SEED } from './seed';
 import {
@@ -32,8 +32,11 @@ import { addItem, loadGoal, loadPlan, saveGoal, savePlan, type Plan } from './pl
 import { loadDeleted, markDeleted, stamps, touch, useSync, type SyncData } from './sync';
 import { useBackClose } from './backstack';
 import { SyncDialog, SyncStatusLine } from './components/SyncStatus';
+import { TastingsView } from './components/Tastings';
+import { TastingForm } from './components/TastingForm';
+import { loadTastings, saveTastings, type Tasting } from './tastings';
 
-type View = 'recipes' | 'plan';
+type View = 'recipes' | 'plan' | 'tastings';
 const VIEW_KEY = 'food.view';
 
 function greeting(): [string, string] {
@@ -62,9 +65,18 @@ export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const { theme, toggleTheme, accent, setAccent } = useAppearance();
-  const [view, setViewState] = useState<View>(() =>
-    new URLSearchParams(location.search).get('view') === 'plan' || localStorage.getItem(VIEW_KEY) === 'plan' ? 'plan' : 'recipes',
+  const [view, setViewState] = useState<View>(() => {
+    const v = new URLSearchParams(location.search).get('view') || localStorage.getItem(VIEW_KEY);
+    return v === 'plan' || v === 'tastings' ? v : 'recipes';
+  });
+  const [tastings, setTastings] = useState<Tasting[]>(loadTastings);
+  const [tasteEdit, setTasteEdit] = useState<{ item: Tasting | null; draft?: Partial<Tasting> } | null>(null);
+  const tastePlaces = useMemo(
+    () => [...new Set(tastings.map((t) => t.place?.trim()).filter((x): x is string => !!x))].sort((a, b) => a.localeCompare(b, 'uk')),
+    [tastings],
   );
+  const upsertTasting = (t: Tasting) =>
+    setTastings((list) => (list.some((x) => x.id === t.id) ? list.map((x) => (x.id === t.id ? t : x)) : [t, ...list]));
   const [plan, setPlanState] = useState<Plan>(loadPlan);
   const [goal, setGoalState] = useState(loadGoal);
   const [planFor, setPlanFor] = useState<Dish | null>(null);
@@ -78,18 +90,19 @@ export default function App() {
   // «Назад» закриває фільтри й меню на телефоні та повертає з «Меню на тиждень» до рецептів
   useBackClose(filtersOpen, () => setFiltersOpen(false));
   useBackClose(menuOpen, () => setMenuOpen(false));
-  useBackClose(view === 'plan', () => setView('recipes'));
+  useBackClose(view !== 'recipes', () => setView('recipes'));
   const setGoal = (n: number) => { setGoalState(n); saveGoal(n); touch('goal'); };
   const setPlan = (p: Plan | ((prev: Plan) => Plan)) => { touch('plan'); setPlanState(p); };
 
   useEffect(() => saveDishes(dishes), [dishes]);
   useEffect(() => savePlan(plan), [plan]);
+  useEffect(() => saveTastings(tastings), [tastings]);
 
   // синхронізація з іншими пристроями (через сервер застосунку)
   const syncData = useMemo<SyncData>(() => {
     const st = stamps();
-    return { dishes, plan, planUpdatedAt: st.plan, goal, goalUpdatedAt: st.goal, deleted: loadDeleted() };
-  }, [dishes, plan, goal]);
+    return { dishes, plan, planUpdatedAt: st.plan, goal, goalUpdatedAt: st.goal, deleted: loadDeleted(), tastings };
+  }, [dishes, plan, goal, tastings]);
   const sync = useSync({
     data: syncData,
     apply: (d) => {
@@ -100,6 +113,7 @@ export default function App() {
       setDishes(d.dishes);
       setPlanState(d.plan);
       setGoalState(d.goal);
+      if (d.tastings) setTastings(d.tastings);
       saveGoal(d.goal);
     },
   });
@@ -203,6 +217,9 @@ export default function App() {
           <button className={view === 'plan' ? 'on' : ''} onClick={() => setView('plan')}>
             <CalendarDays size={16} /> <span>Меню</span>
           </button>
+          <button className={view === 'tastings' ? 'on' : ''} onClick={() => setView('tastings')}>
+            <Wine size={16} /> <span>Дегустації</span>
+          </button>
         </nav>
         <div className="header-actions">
           <ThemeToggle theme={theme} onToggle={toggleTheme} />
@@ -244,8 +261,8 @@ export default function App() {
               </>
             )}
           </div>
-          <button className="btn primary" onClick={() => setEditing('new')}>
-            <Plus size={17} strokeWidth={2.5} /> <span className="hide-sm">Нова страва</span>
+          <button className="btn primary" onClick={() => (view === 'tastings' ? setTasteEdit({ item: null }) : setEditing('new'))}>
+            <Plus size={17} strokeWidth={2.5} /> <span className="hide-sm">{view === 'tastings' ? 'Дегустація' : 'Нова страва'}</span>
           </button>
           <input
             ref={fileRef}
@@ -261,7 +278,13 @@ export default function App() {
         </div>
       </header>
 
-      {view === 'plan' ? (
+      {view === 'tastings' ? (
+        <TastingsView
+          items={tastings}
+          onAdd={upsertTasting}
+          onOpen={(t, draft) => setTasteEdit(t === 'new' ? { item: null, draft } : { item: t })}
+        />
+      ) : view === 'plan' ? (
         <MealPlanner dishes={dishes} plan={plan} setPlan={setPlan} goal={goal} setGoal={setGoal} onOpenDish={setDetailId} />
       ) : (
       <>
@@ -419,6 +442,22 @@ export default function App() {
           knownIngredients={ingredients}
           onCancel={() => setEditing(null)}
           onSave={(d) => { upsert(d); setEditing(null); setDetailId(d.id); }}
+        />
+      )}
+
+      {tasteEdit && (
+        <TastingForm
+          initial={tasteEdit.item}
+          draft={tasteEdit.draft}
+          places={tastePlaces}
+          onClose={() => setTasteEdit(null)}
+          onSave={(t) => { upsertTasting(t); setTasteEdit(null); }}
+          onDelete={(t) => {
+            deletePhoto(t.photo);
+            markDeleted(t.id);
+            setTastings((list) => list.filter((x) => x.id !== t.id));
+            setTasteEdit(null);
+          }}
         />
       )}
 
