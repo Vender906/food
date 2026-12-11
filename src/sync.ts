@@ -176,7 +176,7 @@ export function expand(d: SyncData): SyncData {
 }
 
 /** Короткий відбиток даних (щоб не тримати копію в пам'яті). */
-function hashOf(d: SyncData): string {
+export function hashOf(d: SyncData): string {
   const s = JSON.stringify([d.dishes, d.plan, d.goal, d.tastings ?? []]);
   let h = 2166136261;
   for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
@@ -315,11 +315,15 @@ setRemotePhotoFetcher(async (id) => {
 interface Options {
   data: SyncData;
   apply: (d: SyncData) => void;
+  /** false — синхронізацію через Gist вимкнено (працює Firebase) */
+  enabled?: boolean;
 }
 
 interface Doc { rev: number; updatedAt: number; data: SyncData | null }
 
-export function useSync({ data, apply }: Options) {
+export function useSync({ data, apply, enabled = true }: Options) {
+  const enabledRef = useRef(enabled);
+  enabledRef.current = enabled;
   const [conf, setConf] = useState<Conf | null>(getConf);
   const [status, setStatus] = useState<SyncStatus>(() => (getConf() ? 'syncing' : 'off'));
   const [lastSync, setLastSync] = useState<number | undefined>(() => readJson<Meta | null>(META_KEY, null)?.lastSync);
@@ -340,7 +344,7 @@ export function useSync({ data, apply }: Options) {
 
   const run = useCallback(async (force = false) => {
     const c = getConf();
-    if (!c?.gistId || busy.current) return;
+    if (!enabledRef.current || !c?.gistId || busy.current) return;
     if (!force && document.visibilityState !== 'visible') return;
     busy.current = true;
     try {

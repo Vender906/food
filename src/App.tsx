@@ -35,6 +35,8 @@ import { SyncDialog, SyncStatusLine } from './components/SyncStatus';
 import { TastingsView } from './components/Tastings';
 import { TastingForm } from './components/TastingForm';
 import { loadTastings, saveTastings, type Tasting } from './tastings';
+import { cloudEnabled, useCloud } from './cloud';
+import { AccountPanel, Avatar } from './components/AccountPanel';
 
 type View = 'recipes' | 'plan' | 'tastings';
 const VIEW_KEY = 'food.view';
@@ -103,9 +105,7 @@ export default function App() {
     const st = stamps();
     return { dishes, plan, planUpdatedAt: st.plan, goal, goalUpdatedAt: st.goal, deleted: loadDeleted(), tastings };
   }, [dishes, plan, goal, tastings]);
-  const sync = useSync({
-    data: syncData,
-    apply: (d) => {
+  const applySync = (d: SyncData) => {
       try {
         localStorage.setItem('food.stamps', JSON.stringify({ plan: d.planUpdatedAt, goal: d.goalUpdatedAt }));
         localStorage.setItem('food.deleted', JSON.stringify(d.deleted));
@@ -115,8 +115,21 @@ export default function App() {
       setGoalState(d.goal);
       if (d.tastings) setTastings(d.tastings);
       saveGoal(d.goal);
-    },
-  });
+  };
+  // Firebase (акаунти) — якщо налаштовано; інакше — стара синхронізація через Gist
+  const cloud = useCloud({ data: syncData, apply: applySync });
+  const sync = useSync({ data: syncData, apply: applySync, enabled: !cloudEnabled });
+  const [accountOpen, setAccountOpen] = useState(false);
+  const [invite, setInvite] = useState(false);
+  useEffect(() => {
+    if (!cloudEnabled || cloud.user !== null || localStorage.getItem('food.cloud.invite')) return;
+    const t = setTimeout(() => setInvite(true), 1500);
+    return () => clearTimeout(t);
+  }, [cloud.user]);
+  const dismissInvite = () => {
+    setInvite(false);
+    try { localStorage.setItem('food.cloud.invite', '1'); } catch { /* ignore */ }
+  };
 
   // адреса рецепта в URL: можна додати в закладки чи відкрити з історії
   useEffect(() => {
@@ -170,7 +183,15 @@ export default function App() {
   const sideFilterCount = activeFilterCount({ ...filters, categories: [] });
   const pantryMode = filters.productMode === 'pantry' && filters.include.length > 0;
   const detail = dishes.find((d) => d.id === detailId) ?? null;
-  const [g1, g2] = greeting();
+  const [g1Base, g2] = greeting();
+  const firstName = (cloud.profile?.name ?? '').trim().split(/\s+/)[0]?.slice(0, 14);
+  const g1 = cloud.user && firstName ? `${firstName}, ${g1Base.toLowerCase()}` : g1Base;
+  const accountStats = {
+    favorites: dishes.filter((d) => d.favorite).length,
+    cooked: dishes.reduce((a, d) => a + (d.cookedCount || 0), 0),
+    own: dishes.filter((d) => !d.id.startsWith('r-') && !d.id.startsWith('seed-')).length,
+    tastings: tastings.length,
+  };
 
   const upsert = (dish: Dish) => {
     const d = { ...dish, updatedAt: Date.now() };
@@ -222,8 +243,11 @@ export default function App() {
           </button>
         </nav>
         <div className="header-actions">
-          <ThemeToggle theme={theme} onToggle={toggleTheme} />
-          <AccentPicker accent={accent} onChange={setAccent} />
+          <span className="hide-xs"><ThemeToggle theme={theme} onToggle={toggleTheme} /></span>
+          <span className="hide-xs"><AccentPicker accent={accent} onChange={setAccent} /></span>
+          <button className="acc-btn" onClick={() => setAccountOpen(true)} aria-label="Профіль" title={cloud.user ? (cloud.profile?.name || 'Профіль') : 'Увійти'}>
+            <Avatar cloud={cloud} size={38} />
+          </button>
           <div className="menu-wrap">
             <button className="icon-round" onClick={() => setMenuOpen(!menuOpen)} aria-label="Меню">
               <MoreHorizontal size={18} />
@@ -235,13 +259,17 @@ export default function App() {
                   <button onClick={() => { exportDishes(dishes); setMenuOpen(false); }}><Download size={16} /> Експорт у файл</button>
                   <button onClick={() => { fileRef.current?.click(); setMenuOpen(false); }}><Upload size={16} /> Імпорт з файлу</button>
                   <hr />
-                  <SyncStatusLine
-                    status={sync.status}
-                    lastSync={sync.lastSync}
-                    onSync={() => { sync.syncNow(); }}
-                    onOpen={() => { setMenuOpen(false); setSyncOpen(true); }}
-                  />
-                  <hr />
+                  {!cloudEnabled && (
+                    <>
+                      <SyncStatusLine
+                        status={sync.status}
+                        lastSync={sync.lastSync}
+                        onSync={() => { sync.syncNow(); }}
+                        onOpen={() => { setMenuOpen(false); setSyncOpen(true); }}
+                      />
+                      <hr />
+                    </>
+                  )}
                   <button
                     className="danger"
                     onClick={() => {
@@ -415,6 +443,27 @@ export default function App() {
             setDetailId(null);
           }}
         />
+      )}
+
+      {accountOpen && (
+        <AccountPanel
+          cloud={cloud}
+          theme={theme}
+          onToggleTheme={toggleTheme}
+          accent={accent}
+          onAccent={setAccent}
+          stats={accountStats}
+          onClose={() => setAccountOpen(false)}
+        />
+      )}
+
+      {invite && !cloud.user && !accountOpen && (
+        <div className="invite">
+          <span className="invite-icon">☁️</span>
+          <p>Увійдіть — і книга, меню та дегустації будуть на всіх ваших пристроях.</p>
+          <button className="btn primary small" onClick={() => { dismissInvite(); setAccountOpen(true); }}>Увійти</button>
+          <button className="icon-btn" onClick={dismissInvite} aria-label="Закрити">×</button>
+        </div>
       )}
 
       {syncOpen && (

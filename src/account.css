@@ -1,0 +1,110 @@
+/* ============================================================
+   Акаунт: кнопка в шапці, бічна панель профілю, запрошення
+   ============================================================ */
+.acc-btn { display: grid; place-items: center; border-radius: 50%; transition: transform 0.15s var(--spring); }
+.acc-btn:active { transform: scale(0.92); }
+.avatar {
+  display: grid; place-items: center; flex-shrink: 0; border-radius: 50%; overflow: hidden; object-fit: cover; line-height: 1;
+  background: var(--surface); border: 1px solid var(--line); color: var(--ink);
+}
+.avatar.anon { color: var(--muted); }
+.avatar.letter { background: var(--accent); color: var(--on-accent); border-color: transparent; font-family: var(--display); font-weight: 600; }
+.avatar.emoji { background: var(--surface-2); }
+.acc-btn:hover .avatar { border-color: var(--accent); }
+
+.spin { animation: acc-spin 1s linear infinite; }
+@keyframes acc-spin { to { transform: rotate(360deg); } }
+
+/* --- бічна панель --- */
+.drawer-wrap { position: fixed; inset: 0; z-index: 60; }
+.drawer-backdrop { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.45); backdrop-filter: blur(4px); animation: drawer-fade 0.2s var(--ease); }
+.drawer {
+  position: absolute; top: 0; right: 0; bottom: 0; width: min(400px, 100%); overflow-y: auto;
+  display: flex; flex-direction: column; gap: 18px; padding: 26px 22px calc(26px + env(safe-area-inset-bottom));
+  background: var(--bg); border-left: 1px solid var(--line); box-shadow: -20px 0 60px -20px rgba(0, 0, 0, 0.35);
+  animation: drawer-in 0.28s var(--ease);
+}
+.drawer-wrap.closing .drawer { animation: drawer-out 0.2s var(--ease) forwards; }
+.drawer-wrap.closing .drawer-backdrop { animation: drawer-fade 0.2s var(--ease) reverse forwards; }
+@keyframes drawer-in { from { transform: translateX(100%); } }
+@keyframes drawer-out { to { transform: translateX(100%); } }
+@keyframes drawer-fade { from { opacity: 0; } }
+.drawer .modal-close { position: absolute; top: 16px; right: 16px; }
+
+.acc-head { display: flex; align-items: center; gap: 16px; padding-right: 40px; }
+.acc-head h2 { font-family: var(--display); font-size: 22px; font-weight: 600; letter-spacing: -0.04em; color: var(--ink); }
+.acc-head p { margin-top: 4px; font-size: 13.5px; line-height: 1.5; }
+.acc-avatar-btn { position: relative; border-radius: 50%; flex-shrink: 0; }
+.acc-avatar-btn .avatar { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--accent); }
+.acc-avatar-edit {
+  position: absolute; right: -2px; bottom: -2px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
+  background: var(--ink); color: var(--bg); font-size: 13px; border: 2px solid var(--bg);
+}
+.acc-name { display: flex; flex-direction: column; gap: 5px; min-width: 0; flex: 1; }
+.acc-name label { display: flex; flex-direction: column; gap: 4px; }
+.acc-name label span { font-size: 12px; font-weight: 600; color: var(--muted); }
+.acc-name input { height: 44px; font-family: var(--display); font-size: 18px; font-weight: 600; letter-spacing: -0.02em; }
+.acc-name small { font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.acc-emoji { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; padding: 10px; border-radius: 18px; background: var(--surface); animation: drawer-fade 0.2s; }
+.acc-emoji button {
+  display: grid; place-items: center; aspect-ratio: 1; border-radius: 14px; font-size: 22px; background: var(--surface-2);
+  border: 2px solid transparent; overflow: hidden; transition: transform 0.15s var(--spring);
+}
+.acc-emoji button img { width: 100%; height: 100%; object-fit: cover; }
+.acc-emoji button:active { transform: scale(0.9); }
+.acc-emoji button.on { border-color: var(--accent); }
+
+.acc-sync { padding: 12px 14px; border-radius: 16px; background: var(--surface); }
+.acc-status { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--muted); }
+.acc-status.ok { color: var(--text); }
+.acc-status.ok svg { color: var(--accent-text); }
+.acc-status.err { color: #e5484d; }
+
+.acc-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.acc-stats > div { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: 16px; background: var(--surface); }
+.acc-stats b { font-family: var(--display); font-size: 22px; font-weight: 600; letter-spacing: -0.04em; color: var(--ink); }
+.acc-stats span { font-size: 12.5px; color: var(--muted); }
+.acc-logout { align-self: flex-start; }
+
+.acc-section { display: flex; flex-direction: column; gap: 10px; margin-top: auto; padding-top: 16px; border-top: 1px solid var(--line); }
+.acc-section h3 { font-size: 13px; font-weight: 650; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.acc-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14.5px; color: var(--ink); }
+.acc-row .swatches { display: flex; gap: 6px; }
+.acc-loading { display: flex; align-items: center; gap: 10px; padding: 40px 0; color: var(--muted); }
+
+/* --- вхід --- */
+.acc-signin { display: flex; flex-direction: column; gap: 12px; }
+.acc-hero { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding-right: 40px; margin-bottom: 6px; }
+.acc-hero-icon { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 18px; background: var(--accent); color: var(--on-accent); transform: rotate(-6deg); margin-bottom: 6px; }
+.acc-hero h2 { font-family: var(--display); font-size: 22px; font-weight: 600; letter-spacing: -0.04em; color: var(--ink); }
+.acc-hero p { font-size: 14px; line-height: 1.55; }
+.google-btn { height: 52px; justify-content: center; gap: 10px; font-size: 15px; background: #fff; color: #1f1f1f; border: 1px solid #dadce0; }
+.google-btn:hover { background: #f6f8fc; }
+.acc-link { display: inline-flex; align-items: center; gap: 6px; align-self: center; padding: 6px; font-size: 13.5px; font-weight: 600; color: var(--muted); }
+.acc-link:hover { color: var(--ink); }
+.acc-email { display: flex; flex-direction: column; gap: 8px; }
+.acc-email input { height: 46px; }
+.acc-email-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.acc-email-actions .btn { justify-content: center; }
+.acc-or { display: flex; align-items: center; gap: 10px; margin: 4px 0; font-size: 12.5px; color: var(--muted); }
+.acc-or::before, .acc-or::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+.acc-msg { margin: 0; padding: 10px 12px; border-radius: 12px; font-size: 13.5px; background: color-mix(in srgb, #e5484d 12%, transparent); color: #e5484d; }
+.acc-msg.ok { background: var(--accent-soft); color: var(--ink); }
+
+/* --- запрошення увійти --- */
+.invite {
+  position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 45; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 12px; width: min(560px, calc(100% - 24px)); padding: 12px 12px 12px 16px;
+  border-radius: 20px; background: var(--raised, var(--surface)); border: 1px solid var(--line); box-shadow: var(--shadow-lg, var(--shadow));
+  animation: invite-in 0.4s var(--spring);
+}
+@keyframes invite-in { from { transform: translate(-50%, 30px); opacity: 0; } }
+.invite-icon { font-size: 24px; }
+.invite p { flex: 1; margin: 0; font-size: 13.5px; line-height: 1.4; color: var(--text); }
+.invite .icon-btn { font-size: 20px; }
+
+/* тема й колір на вузьких екранах — у панелі профілю, щоб шапка вміщалась */
+@media (max-width: 560px) {
+  .hide-xs { display: none; }
+}
