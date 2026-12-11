@@ -5,7 +5,7 @@ import {
   signInWithEmailAndPassword, signInWithPopup, signInWithRedirect, signOut,
 } from 'firebase/auth';
 import {
-  doc, getDoc, getFirestore, initializeFirestore, onSnapshot, persistentLocalCache, persistentMultipleTabManager, setDoc,
+  collection, doc, getDoc, getFirestore, initializeFirestore, onSnapshot, persistentLocalCache, persistentMultipleTabManager, setDoc,
   type Firestore,
 } from 'firebase/firestore';
 import { firebaseConfig } from './firebase-config';
@@ -110,5 +110,38 @@ export const saveProfile = (uid: string, p: Profile) => setDoc(doc(db, 'users', 
 export const uploadPhoto = (uid: string, id: string, data: string) => setDoc(doc(db, 'users', uid, 'photos', id), { data });
 export async function fetchPhoto(uid: string, id: string): Promise<string | undefined> {
   const s = await getDoc(doc(db, 'users', uid, 'photos', id));
+  return s.exists() ? (s.data().data as string) : undefined;
+}
+
+/* ---------- спільні рецепти: shared/{dishId} = { dish (JSON), author, updatedAt, deleted? } ---------- */
+
+export interface SharedAuthor {
+  uid: string;
+  name: string;
+  emoji?: string | null;
+  photo?: string | null;
+}
+export interface SharedDoc {
+  id: string;
+  dish: string;
+  author: SharedAuthor;
+  updatedAt: number;
+  deleted?: boolean;
+}
+
+export function watchShared(cb: (docs: SharedDoc[]) => void, onError: (e: unknown) => void) {
+  return onSnapshot(
+    collection(db, 'shared'),
+    (snap) => cb(snap.docs.map((d) => ({ ...(d.data() as Omit<SharedDoc, 'id'>), id: d.id }))),
+    onError,
+  );
+}
+export const publishShared = (d: SharedDoc) => {
+  const { id, ...rest } = d;
+  return setDoc(doc(db, 'shared', id), rest);
+};
+export const uploadSharedPhoto = (id: string, data: string, owner: string) => setDoc(doc(db, 'sharedPhotos', id), { data, owner });
+export async function fetchSharedPhoto(id: string): Promise<string | undefined> {
+  const s = await getDoc(doc(db, 'sharedPhotos', id));
   return s.exists() ? (s.data().data as string) : undefined;
 }

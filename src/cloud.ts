@@ -14,7 +14,7 @@ export type { CloudUser, Profile };
 export type CloudStatus = 'off' | 'syncing' | 'synced' | 'offline' | 'error';
 
 let implP: Promise<typeof import('./cloud-impl')> | null = null;
-const impl = () => (implP ??= import('./cloud-impl'));
+export const impl = () => (implP ??= import('./cloud-impl'));
 
 /** хто востаннє синхронізувався на цьому пристрої — щоб не змішати дані двох людей */
 const LAST_UID = 'food.cloud.uid';
@@ -116,7 +116,7 @@ export function useCloud({ data, apply }: Options) {
     try {
       const m = await impl();
       const done = new Set<string>(read(PHOTOS_DONE(uid), []));
-      const refs = [...d.dishes, ...(d.tastings ?? [])].map((x) => x.photo).filter((p): p is string => !!p?.startsWith(IDB_PREFIX));
+      const refs = [...d.dishes.filter((x) => !x.author), ...(d.tastings ?? [])].map((x) => x.photo).filter((p): p is string => !!p?.startsWith(IDB_PREFIX));
       for (const ref of new Set(refs)) {
         const id = ref.slice(IDB_PREFIX.length);
         if (done.has(id)) continue;

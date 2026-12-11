@@ -1,5 +1,5 @@
 import { Clock, Flame, Heart, Star } from 'lucide-react';
-import { CATEGORIES, CUISINES, DIFFICULTY, type Dish } from '../types';
+import { CATEGORIES, CUISINES, DIFFICULTY, type Dish, type DishAuthor } from '../types';
 import { Photo } from './Photo';
 
 interface Props {
@@ -19,6 +19,14 @@ export function Difficulty({ level }: { level: number }) {
       {DIFFICULTY[level as 1 | 2 | 3]}
     </span>
   );
+}
+
+/** маленький аватар автора спільного рецепта */
+export function AuthorFace({ author, size = 20 }: { author: DishAuthor; size?: number }) {
+  const style = { width: size, height: size, fontSize: Math.round(size * 0.62) };
+  if (author.emoji) return <span className="author-face" style={style}>{author.emoji}</span>;
+  if (author.photo) return <img className="author-face" style={style} src={author.photo} alt="" referrerPolicy="no-referrer" />;
+  return <span className="author-face letter" style={style}>{author.name.slice(0, 1).toUpperCase()}</span>;
 }
 
 export function DishCard({ dish, missing, showMissing, onOpen, onToggleFav }: Props) {
@@ -49,6 +57,11 @@ export function DishCard({ dish, missing, showMissing, onOpen, onToggleFav }: Pr
           <span><Flame size={14} /> {dish.calories} ккал</span>
           <Difficulty level={dish.difficulty} />
         </div>
+        {dish.author && (
+          <div className="card-author" title={`Рецепт від ${dish.author.name}`}>
+            <AuthorFace author={dish.author} size={18} /> {dish.author.name}
+          </div>
+        )}
         {showMissing && (
           <div className={'missing' + (missing.length ? '' : ' ok')}>
             {missing.length ? `Докупити: ${missing.join(', ')}` : 'Усе є вдома'}

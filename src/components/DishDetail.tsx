@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import {
-  CalendarPlus, Check, ChefHat, Clock, Flame, Heart, Minus, NotebookPen, Pencil, Plus, Share2, Star, Trash2, Users,
+  CalendarPlus, Check, ChefHat, Clock, Copy, EyeOff, Flame, Globe, Heart, Lock, Minus, NotebookPen, Pencil, Plus, Share2, Star, Trash2, Users,
 } from 'lucide-react';
 import { CATEGORIES, CUISINES, type Dish } from '../types';
 import { fmtQty } from '../util';
@@ -8,7 +8,7 @@ import { macrosOf } from '../nutrition';
 import { recipeText, shareText } from '../share';
 import { Modal } from './Modal';
 import { Photo } from './Photo';
-import { Difficulty } from './DishCard';
+import { AuthorFace, Difficulty } from './DishCard';
 import { CookMode } from './CookMode';
 
 interface Props {
@@ -18,9 +18,13 @@ interface Props {
   onEdit: () => void;
   onAddToPlan: () => void;
   onDelete: () => void;
+  /** власна страва й людина увійшла — можна показати всім */
+  canShare?: boolean;
+  /** зробити власну копію чужого рецепта */
+  onCopy?: () => void;
 }
 
-export function DishDetail({ dish, onClose, onUpdate, onEdit, onAddToPlan, onDelete }: Props) {
+export function DishDetail({ dish, onClose, onUpdate, onEdit, onAddToPlan, onDelete, canShare, onCopy }: Props) {
   const [servings, setServings] = useState(dish.servings);
   const [checked, setChecked] = useState<Set<number>>(new Set());
   const [doneSteps, setDoneSteps] = useState<Set<number>>(new Set());
@@ -55,6 +59,9 @@ export function DishDetail({ dish, onClose, onUpdate, onEdit, onAddToPlan, onDel
         <div className="detail-hero-text">
           <div className="eyebrow light">{CATEGORIES[dish.category].label}{dish.cuisine && dish.cuisine !== 'international' && <> · {CUISINES[dish.cuisine]}</>}</div>
           <h2>{dish.name}</h2>
+          {dish.author && (
+            <div className="detail-author"><AuthorFace author={dish.author} size={22} /> Автор: <b>{dish.author.name}</b></div>
+          )}
         </div>
       </div>
 
@@ -175,11 +182,38 @@ export function DishDetail({ dish, onClose, onUpdate, onEdit, onAddToPlan, onDel
           <button className="btn" onClick={share}>
             {shared ? <><Check size={16} /> {shared}</> : <><Share2 size={16} /> Поділитися</>}
           </button>
+          {canShare && (
+            <button
+              className={"btn" + (dish.shared ? " share-on" : "")}
+              onClick={() => onUpdate({ ...dish, shared: !dish.shared })}
+              title={dish.shared ? "Рецепт бачать усі. Натисніть, щоб залишити лише собі" : "Показати рецепт усім, хто користується книгою"}
+            >
+              {dish.shared ? <><Globe size={16} /> Бачать усі</> : <><Lock size={16} /> Лише мені</>}
+            </button>
+          )}
           <span className="spacer" />
-          <button className="btn quiet" onClick={onEdit}><Pencil size={16} /> Редагувати</button>
-          <button className="btn quiet danger" onClick={() => confirm(`Видалити «${dish.name}»?`) && onDelete()}>
-            <Trash2 size={16} />
-          </button>
+          {dish.author ? (
+            <>
+              <button className="btn quiet" onClick={onCopy} title="Власна копія, яку можна змінювати"><Copy size={16} /> Копія собі</button>
+              <button
+                className="btn quiet danger"
+                onClick={() => confirm(`Сховати «${dish.name}» з вашої книги? В автора (${dish.author!.name}) рецепт залишиться.`) && onDelete()}
+                title="Сховати з моєї книги"
+              >
+                <EyeOff size={16} />
+              </button>
+            </>
+          ) : (
+            <>
+              <button className="btn quiet" onClick={onEdit}><Pencil size={16} /> Редагувати</button>
+              <button
+                className="btn quiet danger"
+                onClick={() => confirm(dish.shared ? `Видалити «${dish.name}»? Рецепт зникне й у всіх, з ким ви ним поділилися.` : `Видалити «${dish.name}»?`) && onDelete()}
+              >
+                <Trash2 size={16} />
+              </button>
+            </>
+          )}
         </div>
         {dish.lastCooked && (
           <p className="muted small">Востаннє готував {new Date(dish.lastCooked).toLocaleDateString('uk-UA', { day: 'numeric', month: 'long' })}</p>

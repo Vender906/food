@@ -78,12 +78,18 @@ let remoteFetcher: ((id: string) => Promise<string | undefined>) | null = null;
 export function setRemotePhotoFetcher(fn: typeof remoteFetcher) {
   remoteFetcher = fn;
 }
+/** Фото спільних рецептів інших людей (доступні всім). */
+let sharedFetcher: ((id: string) => Promise<string | undefined>) | null = null;
+export function setSharedPhotoFetcher(fn: typeof sharedFetcher) {
+  sharedFetcher = fn;
+}
 
 /** Фото з іншого пристрою: беремо зі сховища синхронізації й зберігаємо локально. */
 async function fetchFromServer(id: string): Promise<string | undefined> {
-  if (!remoteFetcher) return undefined;
+  if (!remoteFetcher && !sharedFetcher) return undefined;
   try {
-    const data = await remoteFetcher(id);
+    let data = remoteFetcher ? await remoteFetcher(id).catch(() => undefined) : undefined;
+    if (!data && sharedFetcher) data = await sharedFetcher(id);
     if (!data?.startsWith('data:image/')) return undefined;
     await run('readwrite', (s) => s.put(data, id)).catch(() => undefined);
     return data;

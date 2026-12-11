@@ -168,3 +168,31 @@
 }
 .cook-voice-toast.warn { color: #e5484d; font-weight: 550; font-size: 13px; }
 @keyframes voice-toast { from { transform: translateY(4px); opacity: 0; } }
+
+/* ---------- спільні рецепти: автор ---------- */
+.author-face {
+  display: inline-grid; place-items: center; flex-shrink: 0; border-radius: 50%; overflow: hidden;
+  background: var(--surface-2); line-height: 1; object-fit: cover;
+}
+.author-face.letter { background: var(--accent); color: var(--on-accent); font-weight: 700; }
+.card-author {
+  display: flex; align-items: center; gap: 6px; margin-top: 8px;
+  font-size: 12.5px; font-weight: 600; color: var(--muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.detail-author {
+  display: inline-flex; align-items: center; gap: 7px; margin-top: 8px; padding: 4px 11px 4px 4px;
+  border-radius: 99px; background: rgba(0, 0, 0, 0.35); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  color: #fff; font-size: 13px;
+}
+.detail-author b { font-weight: 700; }
+.btn.share-on { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+.share-row {
+  padding: 12px 14px; border-radius: 14px; background: var(--surface-2); margin-top: 4px;
+}
+.share-row > span { display: grid; gap: 3px; }
+.share-row em { font-style: normal; font-size: 12.5px; color: var(--muted); font-weight: 400; line-height: 1.4; }
+.acc-share { display: grid; gap: 10px; margin: 4px 0 14px; font-size: 13.5px; line-height: 1.45; }
+.acc-share p { margin: 0; color: var(--muted); }
+.acc-share b { color: var(--text); }
+.acc-share .btn { justify-self: start; }

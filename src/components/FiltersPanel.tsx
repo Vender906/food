@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Ban, ChevronDown, Flame, Gauge, Globe, Heart, Refrigerator, RotateCcw, Timer } from 'lucide-react';
+import { Ban, ChevronDown, Flame, Gauge, Globe, Heart, Refrigerator, RotateCcw, Timer, Users } from 'lucide-react';
 import { CUISINES, CUISINE_FLAGS, DIFFICULTY, type Cuisine, type Difficulty } from '../types';
 import { BASICS, DEFAULT_FILTERS, activeFilterCount, type Filters } from '../logic';
 import { ProductPicker } from './ProductPicker';
@@ -9,6 +9,8 @@ interface Props {
   setFilters: (f: Filters) => void;
   ingredients: string[];
   cuisineCounts: Partial<Record<Cuisine, number>>;
+  /** чи є в книзі рецепти від інших людей */
+  hasFriends?: boolean;
 }
 
 const TIMES: { label: string; value: number | null }[] = [
@@ -29,7 +31,7 @@ function toggle<T>(arr: T[], v: T): T[] {
   return arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v];
 }
 
-export function FiltersPanel({ filters: f, setFilters, ingredients, cuisineCounts }: Props) {
+export function FiltersPanel({ filters: f, setFilters, ingredients, cuisineCounts, hasFriends }: Props) {
   const [allCuisines, setAllCuisines] = useState(false);
   const cuisineList = (Object.keys(cuisineCounts) as Cuisine[]).sort((a, b) => (cuisineCounts[b] ?? 0) - (cuisineCounts[a] ?? 0));
   const CUISINE_LIMIT = 8;
@@ -170,6 +172,12 @@ export function FiltersPanel({ filters: f, setFilters, ingredients, cuisineCount
         <span className="fgroup-title"><Heart size={16} /> Лише улюблені</span>
         <input type="checkbox" className="switch" checked={f.favoritesOnly} onChange={(e) => set({ favoritesOnly: e.target.checked })} />
       </label>
+      {hasFriends && (
+        <label className="fgroup frow clickable">
+          <span className="fgroup-title"><Users size={16} /> Від друзів</span>
+          <input type="checkbox" className="switch" checked={!!f.fromFriends} onChange={(e) => set({ fromFriends: e.target.checked })} />
+        </label>
+      )}
     </div>
   );
 }

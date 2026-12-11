@@ -1,10 +1,30 @@
 rules_version = '2';
 
-// Кожна людина читає й змінює лише свої дані: users/{свій uid}/...
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Особисті дані: кожна людина читає й змінює лише свої — users/{свій uid}/...
     match /users/{uid}/{document=**} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // Спільні рецепти: читають усі, створює, змінює й прибирає лише автор
+    match /shared/{id} {
+      allow read: if true;
+      allow create: if request.auth != null
+        && request.resource.data.author.uid == request.auth.uid
+        && request.resource.data.dish.size() < 200000;
+      allow update: if request.auth != null
+        && resource.data.author.uid == request.auth.uid
+        && request.resource.data.author.uid == request.auth.uid
+        && request.resource.data.dish.size() < 200000;
+      allow delete: if request.auth != null && resource.data.author.uid == request.auth.uid;
+    }
+
+    // Фото спільних рецептів: читають усі, змінює лише той, хто завантажив
+    match /sharedPhotos/{id} {
+      allow read: if true;
+      allow create: if request.auth != null && request.resource.data.owner == request.auth.uid;
+      allow update, delete: if request.auth != null && resource.data.owner == request.auth.uid;
     }
   }
 }

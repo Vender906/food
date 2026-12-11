@@ -36,7 +36,9 @@ interface Props {
   onToggleTheme: (e: React.MouseEvent) => void;
   accent: Accent;
   onAccent: (a: Accent) => void;
-  stats: { favorites: number; cooked: number; tastings: number; own: number };
+  stats: { favorites: number; cooked: number; tastings: number; own: number; shared: number; friends: number };
+  /** показати всім усі власні страви, які ще приватні */
+  onShareAll?: () => void;
   onClose: () => void;
 }
 
@@ -48,7 +50,7 @@ const ago = (t?: number) => {
   return new Date(t).toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' });
 };
 
-export function AccountPanel({ cloud, theme, onToggleTheme, accent, onAccent, stats, onClose }: Props) {
+export function AccountPanel({ cloud, theme, onToggleTheme, accent, onAccent, stats, onClose, onShareAll }: Props) {
   useBackClose(true, onClose);
   const [closing, setClosing] = useState(false);
   const close = () => {
@@ -82,7 +84,7 @@ export function AccountPanel({ cloud, theme, onToggleTheme, accent, onAccent, st
         ) : cloud.user === undefined ? (
           <div className="acc-loading"><RefreshCw size={20} className="spin" /> Перевіряю вхід…</div>
         ) : cloud.user ? (
-          <SignedIn cloud={cloud} stats={stats} />
+          <SignedIn cloud={cloud} stats={stats} onShareAll={onShareAll} />
         ) : (
           <SignIn cloud={cloud} />
         )}
@@ -117,7 +119,7 @@ export function AccountPanel({ cloud, theme, onToggleTheme, accent, onAccent, st
   );
 }
 
-function SignedIn({ cloud, stats }: { cloud: Cloud; stats: Props['stats'] }) {
+function SignedIn({ cloud, stats, onShareAll }: { cloud: Cloud; stats: Props['stats']; onShareAll?: () => void }) {
   const { user, profile } = cloud;
   const [name, setName] = useState(profile?.name ?? '');
   const [saved, setSaved] = useState(false);
@@ -198,6 +200,18 @@ function SignedIn({ cloud, stats }: { cloud: Cloud; stats: Props['stats'] }) {
         <div><b>{stats.cooked}</b><span>разів готували</span></div>
         <div><b>{stats.own}</b><span>своїх страв</span></div>
         <div><b>{stats.tastings}</b><span>дегустацій</span></div>
+      </div>
+
+      <div className="acc-share">
+        <p>
+          <b>Спільні рецепти.</b> Ви показуєте всім {stats.shared} з {stats.own} своїх страв
+          {stats.friends > 0 && <>, а у вашій книзі {stats.friends} рецептів від інших людей</>}.
+        </p>
+        {onShareAll && stats.own > stats.shared && (
+          <button className="btn small" onClick={() => confirm(`Показати всім ще ${stats.own - stats.shared} ваших страв?`) && onShareAll()}>
+            Показати всім усі мої страви
+          </button>
+        )}
       </div>
 
       <button

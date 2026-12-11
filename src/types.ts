@@ -63,6 +63,19 @@ export interface Dish {
   rating?: number;
   /** мої нотатки (окремо від приміток рецепта) */
   myNotes?: string;
+  /** власна страва: показувати всім (спільні рецепти) */
+  shared?: boolean;
+  /** рецепт від іншої людини — хто автор */
+  author?: DishAuthor;
+  /** версія спільного рецепта, яку вже отримали */
+  sharedAt?: number;
+}
+
+export interface DishAuthor {
+  uid: string;
+  name: string;
+  emoji?: string | null;
+  photo?: string | null;
 }
 
 export type Cuisine =

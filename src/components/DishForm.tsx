@@ -12,6 +12,8 @@ interface Props {
   knownIngredients: string[];
   onSave: (d: Dish) => void;
   onCancel: () => void;
+  /** людина увійшла — власну страву можна показати всім */
+  canShare?: boolean;
 }
 
 interface Row {
@@ -22,7 +24,7 @@ interface Row {
 
 const UNITS = ['г', 'кг', 'мл', 'л', 'шт', 'ст.л.', 'ч.л.', 'зубч.', 'скибки', 'банка', 'за смаком'];
 
-export function DishForm({ initial, knownIngredients, onSave, onCancel }: Props) {
+export function DishForm({ initial, knownIngredients, onSave, onCancel, canShare }: Props) {
   const [name, setName] = useState(initial?.name ?? '');
   const [category, setCategory] = useState<Category>(initial?.category ?? 'main');
   const [cuisine, setCuisine] = useState<Cuisine>(initial?.cuisine ?? 'international');
@@ -42,6 +44,8 @@ export function DishForm({ initial, knownIngredients, onSave, onCancel }: Props)
   const [stepsText, setStepsText] = useState(initial?.steps.join('\n') ?? '');
   const [tagsText, setTagsText] = useState(initial?.tags.join(', ') ?? '');
   const [notes, setNotes] = useState(initial?.notes ?? '');
+  // нові страви за замовчуванням спільні
+  const [shared, setShared] = useState(initial ? !!initial.shared : true);
   const [error, setError] = useState('');
   const [importUrl, setImportUrl] = useState('');
   const [importing, setImporting] = useState(false);
@@ -153,6 +157,7 @@ export function DishForm({ initial, knownIngredients, onSave, onCancel }: Props)
       createdAt: initial?.createdAt ?? Date.now(),
       rating: initial?.rating,
       myNotes: initial?.myNotes,
+      shared: canShare ? shared : initial?.shared,
     });
   };
 
@@ -321,6 +326,16 @@ export function DishForm({ initial, knownIngredients, onSave, onCancel }: Props)
             <input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="напр. краще з часником" />
           </label>
         </div>
+
+        {canShare && (
+          <label className="frow clickable share-row">
+            <span>
+              <b>Показати всім</b>
+              <em>Рецепт з’явиться в книзі інших людей з вашим ім’ям. Змінювати його зможете лише ви</em>
+            </span>
+            <input type="checkbox" className="switch" checked={shared} onChange={(e) => setShared(e.target.checked)} />
+          </label>
+        )}
 
         {error && <p className="error">{error}</p>}
 

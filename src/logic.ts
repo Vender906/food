@@ -165,6 +165,8 @@ export interface Filters {
   productMode: ProductMode;
   maxMissing: number;
   favoritesOnly: boolean;
+  /** лише рецепти від інших людей */
+  fromFriends?: boolean;
 }
 
 export const DEFAULT_FILTERS: Filters = {
@@ -193,6 +195,7 @@ export function activeFilterCount(f: Filters): number {
   if (f.include.length) c++;
   if (f.exclude.length) c++;
   if (f.favoritesOnly) c++;
+  if (f.fromFriends) c++;
   return c;
 }
 
@@ -223,6 +226,7 @@ export function applyFilters(dishes: Dish[], f: Filters): Match[] {
     if (f.calMin != null && d.calories < f.calMin) continue;
     if (f.calMax != null && d.calories > f.calMax) continue;
     if (f.favoritesOnly && !d.favorite) continue;
+    if (f.fromFriends && !d.author) continue;
     if (exclude.size && ings.some((x) => exclude.has(x))) continue;
 
     let missing: string[] = [];

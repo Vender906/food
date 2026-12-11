@@ -37,6 +37,8 @@ import { TastingForm } from './components/TastingForm';
 import { loadTastings, saveTastings, type Tasting } from './tastings';
 import { cloudEnabled, useCloud } from './cloud';
 import { AccountPanel, Avatar } from './components/AccountPanel';
+import { isOwn, recipeOf, useShared } from './shared';
+import { uid } from './util';
 
 type View = 'recipes' | 'plan' | 'tastings';
 const VIEW_KEY = 'food.view';
@@ -119,6 +121,9 @@ export default function App() {
   // Firebase (акаунти) — якщо налаштовано; інакше — стара синхронізація через Gist
   const cloud = useCloud({ data: syncData, apply: applySync });
   const sync = useSync({ data: syncData, apply: applySync, enabled: !cloudEnabled });
+  // спільні рецепти: чужі — в книгу, свої «показати всім» — у хмару
+  const { canShare } = useShared({ dishes, setDishes, user: cloud.user, profile: cloud.profile });
+  const hasFriends = useMemo(() => dishes.some((d) => d.author), [dishes]);
   const [accountOpen, setAccountOpen] = useState(false);
   const [invite, setInvite] = useState(false);
   useEffect(() => {
@@ -189,7 +194,9 @@ export default function App() {
   const accountStats = {
     favorites: dishes.filter((d) => d.favorite).length,
     cooked: dishes.reduce((a, d) => a + (d.cookedCount || 0), 0),
-    own: dishes.filter((d) => !d.id.startsWith('r-') && !d.id.startsWith('seed-')).length,
+    own: dishes.filter(isOwn).length,
+    shared: dishes.filter((d) => isOwn(d) && d.shared).length,
+    friends: dishes.filter((d) => d.author).length,
     tastings: tastings.length,
   };
 
@@ -377,7 +384,7 @@ export default function App() {
           <button className="icon-round sidebar-close" onClick={() => setFiltersOpen(false)} aria-label="Закрити">
             <X size={18} />
           </button>
-          <FiltersPanel filters={filters} setFilters={setFilters} ingredients={ingredients} cuisineCounts={cuisineCounts} />
+          <FiltersPanel filters={filters} setFilters={setFilters} ingredients={ingredients} cuisineCounts={cuisineCounts} hasFriends={hasFriends} />
           <button className="btn primary full show-sm sheet-cta" onClick={() => setFiltersOpen(false)}>
             Показати {sorted.length} {plural(sorted.length, 'страву', 'страви', 'страв')}
           </button>
@@ -436,6 +443,11 @@ export default function App() {
           onUpdate={upsert}
           onEdit={() => { setDetailId(null); setEditing(detail); }}
           onAddToPlan={() => setPlanFor(detail)}
+          canShare={canShare && isOwn(detail)}
+          onCopy={() => {
+            setDetailId(null);
+            setEditing({ ...recipeOf(detail), id: uid(), favorite: false, cookedCount: 0, createdAt: Date.now(), shared: false });
+          }}
           onDelete={() => {
             deletePhoto(detail.photo);
             markDeleted(detail.id);
@@ -453,6 +465,10 @@ export default function App() {
           accent={accent}
           onAccent={setAccent}
           stats={accountStats}
+          onShareAll={() => {
+            const now = Date.now();
+            setDishes((ds) => ds.map((d) => (isOwn(d) && !d.shared ? { ...d, shared: true, updatedAt: now } : d)));
+          }}
           onClose={() => setAccountOpen(false)}
         />
       )}
@@ -489,6 +505,7 @@ export default function App() {
         <DishForm
           initial={editing === 'new' ? null : editing}
           knownIngredients={ingredients}
+          canShare={canShare && (editing === 'new' || isOwn(editing))}
           onCancel={() => setEditing(null)}
           onSave={(d) => { upsert(d); setEditing(null); setDetailId(d.id); }}
         />
