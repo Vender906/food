@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useBackClose } from '../backstack';
 import { createPortal } from 'react-dom';
-import { BellRing, Check, ChevronLeft, ChevronRight, ListChecks, Pause, Play, Timer, X } from 'lucide-react';
+import { BellRing, Check, ChevronLeft, ChevronRight, ListChecks, Mic, MicOff, Pause, Play, Timer, Volume2, VolumeX, X } from 'lucide-react';
+import { canListen, canSpeak, listen, speak, stopSpeaking, ukVoice, type Command } from '../voice';
 import type { Dish } from '../types';
 import { fmtQty } from '../util';
 
@@ -90,6 +91,89 @@ export function CookMode({ dish, servings, onClose, onCooked }: Props) {
   const last = step === total - 1;
   const factor = servings / dish.servings;
   useBackClose(true, onClose);
+
+  /* ---------- голос: читати кроки й слухати команди ---------- */
+  const [readAloud, setReadAloud] = useState(() => canSpeak && localStorage.getItem('food.cook.read') === '1');
+  const [listening, setListening] = useState(false);
+  const [toast, setToast] = useState<{ text: string; ok: boolean } | null>(null);
+  const toastTimer = useRef<number>();
+  const flash = (text: string, ok = true) => {
+    setToast({ text, ok });
+    clearTimeout(toastTimer.current);
+    toastTimer.current = window.setTimeout(() => setToast(null), 2200);
+  };
+  const stepText = (i: number) => `Крок ${i + 1}. ${dish.steps[i] ?? ''}`;
+  const ingredientsText = () =>
+    'Продукти: ' +
+    dish.ingredients
+      .map((ing) => [ing.name, ing.qty != null ? fmtQty(ing.qty * factor) : '', ing.unit ?? ''].filter(Boolean).join(' '))
+      .join('; ');
+
+  const toggleRead = () => {
+    const on = !readAloud;
+    setReadAloud(on);
+    try { localStorage.setItem('food.cook.read', on ? '1' : '0'); } catch { /* ignore */ }
+    if (on) speak(stepText(step));
+    else stopSpeaking();
+  };
+
+  // новий крок — читаємо вголос
+  useEffect(() => {
+    if (readAloud) speak(stepText(step));
+  }, [step]);
+  useEffect(() => () => stopSpeaking(), []);
+
+  // команди виконуємо з найсвіжішим станом
+  const onCommand = useRef<(c: Command, heard: string) => void>(() => undefined);
+  onCommand.current = (c, heard) => {
+    switch (c.type) {
+      case 'next':
+        if (step < total - 1) { setStep(step + 1); flash('✓ Далі'); } else flash('Це останній крок');
+        break;
+      case 'prev':
+        if (step > 0) { setStep(step - 1); flash('✓ Назад'); } else flash('Це перший крок');
+        break;
+      case 'step':
+        if (c.n >= 1 && c.n <= total) { setStep(c.n - 1); flash(`✓ Крок ${c.n}`); } else flash(`Немає кроку ${c.n}`, false);
+        break;
+      case 'repeat':
+        speak(stepText(step));
+        flash('✓ Повторюю');
+        break;
+      case 'ingredients':
+        setShowIngs(true);
+        speak(ingredientsText());
+        flash('✓ Продукти');
+        break;
+      case 'stop':
+        stopSpeaking();
+        flash('✓ Тихо');
+        break;
+      case 'timer': {
+        const own = findTimers(c.text)[0] ?? findTimers(dish.steps[step] ?? '')[0];
+        if (own) { startTimer(own); flash(`✓ Таймер ${own.label}`); if (readAloud) speak(`Таймер ${own.label}`); }
+        else flash('Скажіть, наприклад: «таймер 10 хвилин»', false);
+        break;
+      }
+    }
+    void heard;
+  };
+
+  useEffect(() => {
+    if (!listening) return;
+    return listen(
+      (c, heard) => onCommand.current(c, heard),
+      (err) => {
+        setListening(false);
+        flash(
+          err === 'denied' ? 'Немає доступу до мікрофона — дозвольте його в браузері'
+            : err === 'network' ? 'Для голосових команд потрібен інтернет'
+            : 'Мікрофон вимкнувся — увімкніть ще раз',
+          false,
+        );
+      },
+    );
+  }, [listening]);
 
   // екран не гасне, поки відкритий режим готування
   useEffect(() => {
@@ -194,6 +278,24 @@ export function CookMode({ dish, servings, onClose, onCooked }: Props) {
           <button key={i} className={i < step ? 'done' : i === step ? 'on' : ''} onClick={() => setStep(i)} aria-label={`Крок ${i + 1}`} />
         ))}
       </div>
+
+      {(canSpeak || canListen) && (
+        <div className="cook-voice">
+          {canSpeak && (
+            <button className={'cook-voice-btn' + (readAloud ? ' on' : '')} onClick={toggleRead} title={ukVoice() ? '' : 'Українського голосу на пристрої немає — читатиме голос за замовчуванням'}>
+              {readAloud ? <Volume2 size={16} /> : <VolumeX size={16} />} {readAloud ? 'Читаю вголос' : 'Читати вголос'}
+            </button>
+          )}
+          {canListen && (
+            <button className={'cook-voice-btn' + (listening ? ' on listening' : '')} onClick={() => setListening(!listening)}>
+              {listening ? <Mic size={16} /> : <MicOff size={16} />} {listening ? 'Слухаю команди' : 'Голосові команди'}
+              {listening && <i className="cook-mic-dot" />}
+            </button>
+          )}
+          {listening && !toast && <span className="cook-voice-hint">«далі», «назад», «повтори», «таймер», «продукти», «стоп»</span>}
+          {toast && <span className={'cook-voice-toast' + (toast.ok ? '' : ' warn')}>{toast.text}</span>}
+        </div>
+      )}
 
       <main className="cook-main">
         <div className="cook-num">{step + 1}</div>

@@ -149,3 +149,22 @@
   .import-field { flex-direction: column; }
   .cook-nav { height: 56px; font-size: 16px; }
 }
+
+/* --- голос у режимі готування --- */
+.cook-voice { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; padding: 10px 16px 0; min-height: 46px; }
+.cook-voice-btn {
+  position: relative; display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 14px; border-radius: 999px;
+  background: var(--surface-2); color: var(--muted); font-size: 13.5px; font-weight: 600;
+  transition: background 0.15s, color 0.15s, transform 0.15s var(--spring);
+}
+.cook-voice-btn:active { transform: scale(0.95); }
+.cook-voice-btn.on { background: var(--accent); color: var(--on-accent); }
+.cook-mic-dot { width: 8px; height: 8px; border-radius: 50%; background: #e5484d; animation: mic-pulse 1.2s ease-in-out infinite; }
+@keyframes mic-pulse { 50% { transform: scale(1.6); opacity: 0.5; } }
+.cook-voice-hint { flex-basis: 100%; text-align: center; font-size: 12.5px; color: var(--muted); }
+.cook-voice-toast {
+  flex-basis: 100%; text-align: center; font-size: 14px; font-weight: 650; color: var(--accent-text);
+  animation: voice-toast 0.25s var(--spring);
+}
+.cook-voice-toast.warn { color: #e5484d; font-weight: 550; font-size: 13px; }
+@keyframes voice-toast { from { transform: translateY(4px); opacity: 0; } }
