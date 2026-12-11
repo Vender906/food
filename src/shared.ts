@@ -161,24 +161,42 @@ interface Options {
 
 export function useShared({ dishes, setDishes, user, profile }: Options) {
   const [docs, setDocs] = useState<SharedDoc[] | null>(null);
+  /** чому спільні рецепти не працюють (людині видно в профілі) */
+  const [error, setError] = useState<string | null>(null);
   const dishesRef = useRef(dishes);
   dishesRef.current = dishes;
   const busy = useRef(false);
+  const [retryTick, setRetryTick] = useState(0);
 
   // спільні рецепти бачать усі — навіть без входу
   useEffect(() => {
     if (!cloudEnabled) return;
     let un: (() => void) | undefined;
     let alive = true;
-    impl()
-      .then((m) => {
-        if (!alive) return;
-        setSharedPhotoFetcher((id) => m.fetchSharedPhoto(id));
-        un = m.watchShared(setDocs, () => undefined);
-      })
-      .catch(() => undefined);
+    let retry: ReturnType<typeof setTimeout> | undefined;
+    const start = () =>
+      impl()
+        .then((m) => {
+          if (!alive) return;
+          setSharedPhotoFetcher((id) => m.fetchSharedPhoto(id));
+          un = m.watchShared(
+            (d) => {
+              setError(null);
+              setDocs(d);
+            },
+            (e) => {
+              const code = (e as { code?: string })?.code;
+              setError(code === 'permission-denied' ? 'Немає доступу до спільних рецептів — оновіть правила Firestore' : 'Не вдалося завантажити спільні рецепти');
+              // слухач після помилки зупиняється — пробуємо знову
+              retry = setTimeout(() => alive && start(), 30_000);
+            },
+          );
+        })
+        .catch(() => undefined);
+    start();
     return () => {
       alive = false;
+      clearTimeout(retry);
       un?.();
     };
   }, []);
@@ -238,15 +256,16 @@ export function useShared({ dishes, setDishes, user, profile }: Options) {
           delete pub[id];
           writePub(uid, pub);
         }
-      } catch {
-        /* спробуємо при наступній зміні */
+      } catch (e) {
+        if ((e as { code?: string })?.code === 'permission-denied') setError('Немає доступу до спільних рецептів — оновіть правила Firestore');
+        setTimeout(() => setRetryTick((n) => n + 1), 30_000); // повторимо за пів хвилини
       } finally {
         busy.current = false;
       }
     }, 1500);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dishes, authorKey]);
+  }, [dishes, authorKey, retryTick]);
 
-  return { canShare: !!author };
+  return { canShare: !!author, error };
 }

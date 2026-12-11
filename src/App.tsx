@@ -122,7 +122,7 @@ export default function App() {
   const cloud = useCloud({ data: syncData, apply: applySync });
   const sync = useSync({ data: syncData, apply: applySync, enabled: !cloudEnabled });
   // спільні рецепти: чужі — в книгу, свої «показати всім» — у хмару
-  const { canShare } = useShared({ dishes, setDishes, user: cloud.user, profile: cloud.profile });
+  const { canShare, error: sharedError } = useShared({ dishes, setDishes, user: cloud.user, profile: cloud.profile });
   const hasFriends = useMemo(() => dishes.some((d) => d.author), [dishes]);
   const [accountOpen, setAccountOpen] = useState(false);
   const [invite, setInvite] = useState(false);
@@ -465,6 +465,7 @@ export default function App() {
           accent={accent}
           onAccent={setAccent}
           stats={accountStats}
+          sharedError={sharedError}
           onShareAll={() => {
             const now = Date.now();
             setDishes((ds) => ds.map((d) => (isOwn(d) && !d.shared ? { ...d, shared: true, updatedAt: now } : d)));

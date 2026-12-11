@@ -39,6 +39,7 @@ interface Props {
   stats: { favorites: number; cooked: number; tastings: number; own: number; shared: number; friends: number };
   /** показати всім усі власні страви, які ще приватні */
   onShareAll?: () => void;
+  sharedError?: string | null;
   onClose: () => void;
 }
 
@@ -50,7 +51,7 @@ const ago = (t?: number) => {
   return new Date(t).toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' });
 };
 
-export function AccountPanel({ cloud, theme, onToggleTheme, accent, onAccent, stats, onClose, onShareAll }: Props) {
+export function AccountPanel({ cloud, theme, onToggleTheme, accent, onAccent, stats, onClose, onShareAll, sharedError }: Props) {
   useBackClose(true, onClose);
   const [closing, setClosing] = useState(false);
   const close = () => {
@@ -84,7 +85,7 @@ export function AccountPanel({ cloud, theme, onToggleTheme, accent, onAccent, st
         ) : cloud.user === undefined ? (
           <div className="acc-loading"><RefreshCw size={20} className="spin" /> Перевіряю вхід…</div>
         ) : cloud.user ? (
-          <SignedIn cloud={cloud} stats={stats} onShareAll={onShareAll} />
+          <SignedIn cloud={cloud} stats={stats} onShareAll={onShareAll} sharedError={sharedError} />
         ) : (
           <SignIn cloud={cloud} />
         )}
@@ -119,7 +120,7 @@ export function AccountPanel({ cloud, theme, onToggleTheme, accent, onAccent, st
   );
 }
 
-function SignedIn({ cloud, stats, onShareAll }: { cloud: Cloud; stats: Props['stats']; onShareAll?: () => void }) {
+function SignedIn({ cloud, stats, onShareAll, sharedError }: { cloud: Cloud; stats: Props['stats']; onShareAll?: () => void; sharedError?: string | null }) {
   const { user, profile } = cloud;
   const [name, setName] = useState(profile?.name ?? '');
   const [saved, setSaved] = useState(false);
@@ -203,6 +204,7 @@ function SignedIn({ cloud, stats, onShareAll }: { cloud: Cloud; stats: Props['st
       </div>
 
       <div className="acc-share">
+        {sharedError && <p className="acc-share-error">⚠️ {sharedError}</p>}
         <p>
           <b>Спільні рецепти.</b> Ви показуєте всім {stats.shared} з {stats.own} своїх страв
           {stats.friends > 0 && <>, а у вашій книзі {stats.friends} рецептів від інших людей</>}.
