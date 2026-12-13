@@ -28,6 +28,7 @@ import { PART25 } from './part25';
 import { PART26 } from './part26';
 import { PART27 } from './part27';
 import { PART28 } from './part28';
+import { PART29 } from './part29';
 
 function fromDef(d: RecipeDef, i: number): Dish {
   return {
@@ -52,4 +53,4 @@ function fromDef(d: RecipeDef, i: number): Dish {
   };
 }
 
-export const EXTRA_RECIPES: Dish[] = [...PART1, ...PART2, ...PART3, ...PART4, ...PART5, ...PART6, ...PART7, ...PART8, ...PART9, ...PART10, ...PART11, ...PART12, ...PART13, ...PART14, ...PART15, ...PART16, ...PART17, ...PART18, ...PART19, ...PART20, ...PART21, ...PART22, ...PART23, ...PART24, ...PART25, ...PART26, ...PART27, ...PART28].map(fromDef);
+export const EXTRA_RECIPES: Dish[] = [...PART1, ...PART2, ...PART3, ...PART4, ...PART5, ...PART6, ...PART7, ...PART8, ...PART9, ...PART10, ...PART11, ...PART12, ...PART13, ...PART14, ...PART15, ...PART16, ...PART17, ...PART18, ...PART19, ...PART20, ...PART21, ...PART22, ...PART23, ...PART24, ...PART25, ...PART26, ...PART27, ...PART28, ...PART29].map(fromDef);

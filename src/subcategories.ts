@@ -79,6 +79,7 @@ export const SUBCATEGORIES: Partial<Record<Category, Sub[]>> = {
     { id: 'festive', label: 'Святкові', test: (x) => x.tag('святкове') },
   ],
   sauce: [
+    { id: 'plating', label: 'Для подачі', test: (x) => x.tag('для подачі') || x.d.id === 'r-chimichurri-sauce' },
     { id: 'meat', label: "До м'яса", test: (x) => x.tag("до м'яса", 'до шашлику', 'до курки', 'гриль', 'маринад', 'до холодцю') },
     { id: 'fish', label: 'До риби', test: (x) => x.tag('до риби', 'до морепродуктів') },
     { id: 'salad', label: 'Заправки до салату', test: (x) => x.tag('до салату', 'заправка') },
