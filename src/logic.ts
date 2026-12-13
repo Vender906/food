@@ -24,6 +24,7 @@ const MOVED_SEEDS = new Set(['r-tzatziki']);
 const REMOVED_SEEDS = new Set([
   'r-buckwheat-salad', 'r-capercaillie-nest-salad', 'r-sour-cream-gravy',
   'r-chicken-hearts-sour-cream', 'r-buckwheat-salo', 'r-baked-syrnyky',
+  'r-cottage-casserole-raisins', 'r-cottage-casserole-flourless', 'r-cottage-casserole-classic',
 ]);
 
 /** Прибирає з даних (напр. отриманих з іншого пристрою) приклади, які вже видалено з бази. */
