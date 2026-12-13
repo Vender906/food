@@ -23,7 +23,7 @@ const MOVED_SEEDS = new Set(['r-tzatziki']);
 /** Приклади, прибрані з бази: видаляються і зі збережених страв (якщо користувач їх не змінював). */
 const REMOVED_SEEDS = new Set([
   'r-buckwheat-salad', 'r-capercaillie-nest-salad', 'r-sour-cream-gravy',
-  'r-chicken-hearts-sour-cream', 'r-buckwheat-salo',
+  'r-chicken-hearts-sour-cream', 'r-buckwheat-salo', 'r-baked-syrnyky',
 ]);
 
 /** Прибирає з даних (напр. отриманих з іншого пристрою) приклади, які вже видалено з бази. */
