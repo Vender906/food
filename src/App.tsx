@@ -37,7 +37,7 @@ import { TastingForm } from './components/TastingForm';
 import { loadTastings, saveTastings, type Tasting } from './tastings';
 import { cloudEnabled, useCloud } from './cloud';
 import { AccountPanel, Avatar } from './components/AccountPanel';
-import { Garland, Snow, WinterToggle } from './components/Winter';
+import { Snow, WinterToggle } from './components/Winter';
 import { isOwn, recipeOf, useShared } from './shared';
 import { uid } from './util';
 
@@ -234,7 +234,7 @@ export default function App() {
 
   return (
     <div className="app">
-      {winter && <><Snow dark={theme === 'dark'} /><Garland /></>}
+      {winter && <Snow dark={theme === 'dark'} />}
       <header className="header">
         <div className="brand">
           <span className="brand-mark"><ChefHat size={19} strokeWidth={2} /></span>

@@ -74,32 +74,6 @@ export function Snow({ dark }: { dark: boolean }) {
   return <canvas ref={ref} className="snow" aria-hidden />;
 }
 
-/** провід провисає між лампочками: 20 дуг на всю ширину */
-const WIRE = 'M0 1 ' + Array.from({ length: 20 }, (_, i) => `Q ${i * 5 + 2.5} 10 ${i * 5 + 5} 1`).join(' ');
-
-const BULBS = ['#ff5a5f', '#ffd166', '#5ee08a', '#5ab8ff', '#c38bff'];
-
-/** Гірлянда вздовж верхнього краю сторінки. */
-export function Garland() {
-  return (
-    <div className="garland" aria-hidden>
-      <svg className="garland-wire" preserveAspectRatio="none" viewBox="0 0 100 10">
-        <path d={WIRE} vectorEffect="non-scaling-stroke" />
-      </svg>
-      {Array.from({ length: 20 }, (_, i) => (
-        <i
-          key={i}
-          style={{
-            left: `${2.5 + i * 5}%`,
-            ['--c' as string]: BULBS[i % BULBS.length],
-            animationDelay: `${(i * 0.37) % 2.4}s`,
-          }}
-        />
-      ))}
-    </div>
-  );
-}
-
 export function WinterToggle({ on, onToggle }: { on: boolean; onToggle: (e: React.MouseEvent) => void }) {
   return (
     <button
