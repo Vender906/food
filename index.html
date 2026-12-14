@@ -19,6 +19,10 @@
         try {
           d.dataset.theme = localStorage.getItem('food.theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
           d.dataset.accent = localStorage.getItem('food.accent') || 'lime';
+          // зимова тема: сама вмикається з грудня по лютий, далі — як обрала людина
+          var w = localStorage.getItem('food.winter');
+          var m = new Date().getMonth();
+          if (w === '1' || (w === null && (m === 11 || m <= 1))) d.dataset.winter = 'on';
         } catch (e) {
           d.dataset.theme = 'light';
           d.dataset.accent = 'lime';

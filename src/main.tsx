@@ -9,6 +9,7 @@ import './styles.css';
 import './planner.css';
 import './features.css';
 import './tastings.css';
+import './winter.css';
 import './account.css';
 
 // Windows не малює прапори-емодзі — підвантажуємо шрифт лише з прапорами (лише там, де треба)

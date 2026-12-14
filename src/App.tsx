@@ -37,6 +37,7 @@ import { TastingForm } from './components/TastingForm';
 import { loadTastings, saveTastings, type Tasting } from './tastings';
 import { cloudEnabled, useCloud } from './cloud';
 import { AccountPanel, Avatar } from './components/AccountPanel';
+import { Garland, Snow, WinterToggle } from './components/Winter';
 import { isOwn, recipeOf, useShared } from './shared';
 import { uid } from './util';
 
@@ -68,7 +69,7 @@ export default function App() {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
-  const { theme, toggleTheme, accent, setAccent } = useAppearance();
+  const { theme, toggleTheme, accent, setAccent, winter, toggleWinter } = useAppearance();
   const [view, setViewState] = useState<View>(() => {
     const v = new URLSearchParams(location.search).get('view') || localStorage.getItem(VIEW_KEY);
     return v === 'plan' || v === 'tastings' ? v : 'recipes';
@@ -233,6 +234,7 @@ export default function App() {
 
   return (
     <div className="app">
+      {winter && <><Snow dark={theme === 'dark'} /><Garland /></>}
       <header className="header">
         <div className="brand">
           <span className="brand-mark"><ChefHat size={19} strokeWidth={2} /></span>
@@ -251,7 +253,8 @@ export default function App() {
         </nav>
         <div className="header-actions">
           <span className="hide-xs"><ThemeToggle theme={theme} onToggle={toggleTheme} /></span>
-          <span className="hide-xs"><AccentPicker accent={accent} onChange={setAccent} /></span>
+          <span className="hide-xs"><WinterToggle on={winter} onToggle={toggleWinter} /></span>
+          {!winter && <span className="hide-xs"><AccentPicker accent={accent} onChange={setAccent} /></span>}
           <button className="acc-btn" onClick={() => setAccountOpen(true)} aria-label="Профіль" title={cloud.user ? (cloud.profile?.name || 'Профіль') : 'Увійти'}>
             <Avatar cloud={cloud} size={38} />
           </button>
@@ -464,6 +467,8 @@ export default function App() {
           onToggleTheme={toggleTheme}
           accent={accent}
           onAccent={setAccent}
+          winter={winter}
+          onToggleWinter={toggleWinter}
           stats={accountStats}
           sharedError={sharedError}
           onShareAll={() => {

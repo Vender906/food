@@ -14,6 +14,7 @@ export const ACCENTS: { id: Accent; label: string; swatch: string }[] = [
 
 const THEME_KEY = 'food.theme';
 const ACCENT_KEY = 'food.accent';
+const WINTER_KEY = 'food.winter';
 const root = document.documentElement;
 
 type ViewTransitionDoc = Document & {
@@ -64,5 +65,22 @@ export function useAppearance() {
     });
   }, []);
 
-  return { theme, toggleTheme, accent, setAccent };
+  const [winter, setWinterState] = useState(() => root.dataset.winter === 'on');
+  const toggleWinter = useCallback(
+    (e?: MouseEvent) => {
+      const next = !winter;
+      withTransition(
+        () => {
+          if (next) root.dataset.winter = 'on';
+          else delete root.dataset.winter;
+          setWinterState(next);
+          try { localStorage.setItem(WINTER_KEY, next ? '1' : '0'); } catch { /* ignore */ }
+        },
+        e ? { x: e.clientX, y: e.clientY } : undefined,
+      );
+    },
+    [winter],
+  );
+
+  return { theme, toggleTheme, accent, setAccent, winter, toggleWinter };
 }

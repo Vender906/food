@@ -1,0 +1,114 @@
+/* ============================================================
+   Зимова тема: крижана палітра, сніг, гірлянда, сніжні шапки.
+   Вмикається атрибутом data-winter="on" на <html>.
+   ============================================================ */
+
+/* --- палітра (переважає обраний колір акценту, поки тема ввімкнена) --- */
+:root[data-winter='on'][data-accent] {
+  --bg: #e9f0f7;
+  --surface: #fbfdff;
+  --surface-2: #edf3f9;
+  --surface-3: #dce6f0;
+  --raised: #ffffff;
+  --ink: #0b1726;
+  --text: #1c2938;
+  --muted: #67788c;
+  --line: rgba(24, 60, 100, 0.08);
+  --line-strong: rgba(24, 60, 100, 0.15);
+  --accent: #8fd0ff;
+  --on-accent: #04223a;
+  --accent-text: #1769a8;
+  --shadow: 0 1px 2px rgba(20, 50, 90, 0.05), 0 10px 28px -8px rgba(30, 80, 140, 0.16);
+}
+:root[data-winter='on'][data-accent][data-theme='dark'] {
+  --bg: #060c17;
+  --surface: #0d1625;
+  --surface-2: #131f33;
+  --surface-3: #1c2b44;
+  --raised: #233756;
+  --ink: #eef5ff;
+  --text: #d9e4f3;
+  --muted: #8395ae;
+  --line: rgba(170, 210, 255, 0.07);
+  --line-strong: rgba(170, 210, 255, 0.14);
+  --accent: #a5dcff;
+  --on-accent: #03182a;
+  --accent-text: #a5dcff;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 10px 28px -8px rgba(0, 0, 0, 0.6);
+}
+
+/* морозне небо: світло зверху й легке північне сяйво в темній темі */
+:root[data-winter='on'] body {
+  background:
+    radial-gradient(1200px 520px at 15% -10%, rgba(255, 255, 255, 0.9), transparent 70%),
+    radial-gradient(900px 480px at 95% 0%, rgba(173, 214, 255, 0.55), transparent 70%),
+    var(--bg);
+  background-attachment: fixed;
+}
+:root[data-winter='on'][data-theme='dark'] body {
+  background:
+    radial-gradient(1000px 420px at 20% -8%, rgba(56, 189, 170, 0.16), transparent 70%),
+    radial-gradient(900px 460px at 90% -5%, rgba(120, 110, 255, 0.16), transparent 70%),
+    var(--bg);
+  background-attachment: fixed;
+}
+
+/* --- сніг за вмістом --- */
+.snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+:root[data-winter='on'] .app { position: relative; z-index: 1; }
+
+/* --- гірлянда: шапка трохи нижча, щоб лампочки не лягали на кнопки --- */
+:root[data-winter='on'] .header { height: 84px; padding-top: 14px; }
+@media (max-width: 860px) {
+  :root[data-winter='on'] .header { height: 74px; padding-top: 14px; }
+}
+.garland { position: fixed; top: 0; left: 0; right: 0; height: 26px; z-index: 30; pointer-events: none; }
+.garland-wire { position: absolute; inset: 0 0 auto 0; width: 100%; height: 18px; overflow: visible; }
+.garland-wire path { fill: none; stroke: rgba(40, 60, 80, 0.55); stroke-width: 1.4; }
+:root[data-theme='dark'] .garland-wire path { stroke: rgba(200, 220, 240, 0.35); }
+.garland i {
+  position: absolute; top: 9px; width: 7px; height: 11px; transform: translateX(-50%);
+  border-radius: 50% 50% 45% 45% / 40% 40% 60% 60%;
+  background: var(--c);
+  box-shadow: 0 0 6px 1px var(--c), 0 0 14px 2px color-mix(in srgb, var(--c) 55%, transparent);
+  animation: twinkle 2.4s ease-in-out infinite;
+}
+.garland i::before {
+  content: ''; position: absolute; top: -3px; left: 1.5px; width: 4px; height: 3px; border-radius: 1px;
+  background: #5b6b7a;
+}
+@keyframes twinkle {
+  0%, 100% { opacity: 1; filter: brightness(1.1); }
+  50% { opacity: 0.45; filter: brightness(0.8); box-shadow: 0 0 2px 0 var(--c); }
+}
+
+/* --- сніжні шапки --- */
+:root[data-winter='on'] .brand-mark { position: relative; }
+:root[data-winter='on'] .brand-mark::before {
+  content: ''; position: absolute; left: -3px; right: -3px; top: -5px; height: 12px;
+  background: #fff;
+  border-radius: 10px 12px 6px 6px;
+  box-shadow: 0 2px 3px rgba(30, 70, 120, 0.18);
+  clip-path: path('M0 6 Q 3 0 9 1 Q 14 -1 20 1 Q 27 -1 32 2 Q 38 2 46 6 L 46 9 Q 40 12 36 9 Q 31 13 26 9 Q 20 12 15 9 Q 9 13 5 9 Q 1 11 0 8 Z');
+}
+:root[data-winter='on'] .hero-bar { position: relative; }
+:root[data-winter='on'] .hero-bar::before {
+  content: ''; position: absolute; left: 14px; right: 14px; top: -8px; height: 14px; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 16' preserveAspectRatio='none'%3E%3Cpath fill='white' d='M0 16 L0 9 Q6 3 14 7 Q22 1 34 6 Q42 2 50 7 Q60 0 72 5 Q80 3 88 8 Q98 2 110 6 Q118 4 126 8 Q138 0 150 6 Q158 3 166 7 Q176 1 188 6 Q196 4 204 8 Q214 2 226 6 Q234 4 240 8 L240 16 Q232 12 224 15 Q212 11 200 14 Q188 11 176 15 Q164 12 152 14 Q140 11 128 15 Q116 12 104 14 Q92 11 80 15 Q68 12 56 14 Q44 11 32 15 Q20 12 8 14 Z'/%3E%3C/svg%3E") 0 0 / 240px 14px repeat-x;
+  filter: drop-shadow(0 1.5px 1.5px rgba(30, 70, 120, 0.14));
+}
+:root[data-winter='on'][data-theme='dark'] .brand-mark::before,
+:root[data-winter='on'][data-theme='dark'] .hero-bar::before { opacity: 0.85; }
+
+/* --- іній на кнопці теми --- */
+.winter-toggle.on { color: var(--accent-text); background: color-mix(in srgb, var(--accent) 22%, var(--surface)); }
+.winter-toggle.on svg { animation: spin-slow 8s linear infinite; }
+@keyframes spin-slow { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .garland i, .winter-toggle.on svg { animation: none; }
+}
+
+.acc-hint { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
+/* місце для замету над рядком пошуку */
+:root[data-winter='on'] .hero { padding-top: 18px; }

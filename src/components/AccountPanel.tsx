@@ -36,6 +36,8 @@ interface Props {
   onToggleTheme: (e: React.MouseEvent) => void;
   accent: Accent;
   onAccent: (a: Accent) => void;
+  winter: boolean;
+  onToggleWinter: () => void;
   stats: { favorites: number; cooked: number; tastings: number; own: number; shared: number; friends: number };
   /** показати всім усі власні страви, які ще приватні */
   onShareAll?: () => void;
@@ -51,7 +53,7 @@ const ago = (t?: number) => {
   return new Date(t).toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' });
 };
 
-export function AccountPanel({ cloud, theme, onToggleTheme, accent, onAccent, stats, onClose, onShareAll, sharedError }: Props) {
+export function AccountPanel({ cloud, theme, onToggleTheme, accent, onAccent, winter, onToggleWinter, stats, onClose, onShareAll, sharedError }: Props) {
   useBackClose(true, onClose);
   const [closing, setClosing] = useState(false);
   const close = () => {
@@ -96,6 +98,13 @@ export function AccountPanel({ cloud, theme, onToggleTheme, accent, onAccent, st
             <span>Тема</span>
             <ThemeToggle theme={theme} onToggle={onToggleTheme} />
           </div>
+          <label className="acc-row clickable">
+            <span>❄️ Зимова тема</span>
+            <input type="checkbox" className="switch" checked={winter} onChange={() => onToggleWinter()} />
+          </label>
+          {winter ? (
+            <p className="acc-hint">Поки ввімкнена зимова тема, у неї свій крижаний колір.</p>
+          ) : (
           <div className="acc-row">
             <span>Колір</span>
             <div className="swatches">
@@ -113,6 +122,7 @@ export function AccountPanel({ cloud, theme, onToggleTheme, accent, onAccent, st
               ))}
             </div>
           </div>
+          )}
         </section>
       </aside>
     </div>,
