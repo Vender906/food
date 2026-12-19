@@ -25,7 +25,13 @@ const REMOVED_SEEDS = new Set([
   'r-buckwheat-salad', 'r-capercaillie-nest-salad', 'r-sour-cream-gravy',
   'r-chicken-hearts-sour-cream', 'r-buckwheat-salo', 'r-baked-syrnyky',
   'r-cottage-casserole-raisins', 'r-cottage-casserole-flourless', 'r-cottage-casserole-classic',
+  'seed-3', 'r-chicken-buckwheat',
 ]);
+
+/** Перейменовані приклади: стара назва → нова (якщо людина сама назву не міняла). */
+const RENAMED: Record<string, [string, string]> = {
+  'r-english-scones': ['Англійські сконі', 'Англійські скони'],
+};
 
 /** Прибирає з даних (напр. отриманих з іншого пристрою) приклади, які вже видалено з бази. */
 export function dropRemovedSeeds(list: Dish[]): Dish[] {
@@ -65,6 +71,11 @@ export function loadDishes(): Dish[] {
           if (s && MOVED_SEEDS.has(d.id) && d.category !== s.category && JSON.stringify(d.ingredients) === JSON.stringify(s.ingredients)) {
             changed = true;
             d = { ...d, category: s.category, tags: s.tags };
+          }
+          const rn = RENAMED[d.id];
+          if (rn && d.name === rn[0]) {
+            changed = true;
+            d = { ...d, name: rn[1] };
           }
           if (!s || (d.photo !== undefined && d.cuisine)) return d;
           changed = true;

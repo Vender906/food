@@ -845,7 +845,7 @@ export const PART13: RecipeDef[] = [
   },
   {
     key: 'english-scones',
-    name: 'Англійські сконі',
+    name: 'Англійські скони',
     category: 'breakfast',
     cuisine: 'european',
     calories: 290,

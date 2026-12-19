@@ -212,6 +212,9 @@ const BASE: Dish[] = [
 ];
 
 /** 18 початкових прикладів + велика добірка рецептів з src/recipes. */
-export const SEED: Dish[] = [...BASE, ...EXTRA_RECIPES].map((d) =>
+/** Прибрані початкові приклади. Із BASE їх не вирізаємо — від порядку залежать номери seed-N і їхні фото. */
+const DROPPED = new Set(['seed-3']);
+
+export const SEED: Dish[] = [...BASE.filter((d) => !DROPPED.has(d.id)), ...EXTRA_RECIPES].map((d) =>
   ({ ...d, cuisine: CUISINE_FIX.get(d.id) ?? d.cuisine ?? CUISINE_BY_ID.get(d.id) ?? 'international' }),
 );
